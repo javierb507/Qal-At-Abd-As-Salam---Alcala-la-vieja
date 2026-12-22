@@ -1,0 +1,435 @@
+import React from 'react';
+import {
+  Camera,
+  Compass,
+  Download,
+  Eye,
+  GitCompare,
+  Layers,
+  Mountain,
+  Ruler,
+  Scissors,
+  Sliders,
+  Sun,
+} from 'lucide-react';
+import {
+  CameraMode,
+  EVIDENCE_META,
+  EvidenceLevel,
+  HypothesisPreset,
+  MeasurePoint,
+  ReconstructionParams,
+  TerrainMode,
+  VisualizationMode,
+} from '../types/qalat';
+
+interface ControlPanelProps {
+  cameraMode: CameraMode;
+  onCameraMode: (m: CameraMode) => void;
+  onFocusPreset: (preset: 'overview' | 'gate' | 'cistern' | 'albarrana' | 'malvecino') => void;
+  vizMode: VisualizationMode;
+  onVizMode: (v: VisualizationMode) => void;
+  hideSpeculative: boolean;
+  onHideSpeculative: (v: boolean) => void;
+  showRuinsOverlay: boolean;
+  onShowRuinsOverlay: (v: boolean) => void;
+  showFootprint: boolean;
+  onShowFootprint: (v: boolean) => void;
+  cisternCutaway: boolean;
+  onCisternCutaway: (v: boolean) => void;
+  measureActive: boolean;
+  onMeasureActive: (v: boolean) => void;
+  measurePoints: MeasurePoint[];
+  onClearMeasure: () => void;
+  params: ReconstructionParams;
+  onParams: (p: ReconstructionParams) => void;
+  hypothesis: HypothesisPreset;
+  onHypothesis: (h: HypothesisPreset) => void;
+  terrainMode: TerrainMode;
+  onTerrainMode: (t: TerrainMode) => void;
+  terrainOpacity: number;
+  onTerrainOpacity: (v: number) => void;
+  showContours: boolean;
+  onShowContours: (v: boolean) => void;
+  showLandmarks: boolean;
+  onShowLandmarks: (v: boolean) => void;
+  solarHour: number;
+  onSolarHour: (h: number) => void;
+  solarSeason: 'summer' | 'equinox' | 'winter';
+  onSolarSeason: (s: 'summer' | 'equinox' | 'winter') => void;
+  onExportGLB: () => void;
+  onExportJSON: () => void;
+  onExportGeoJSON: () => void;
+}
+
+const LEVELS: EvidenceLevel[] = ['E1', 'E2', 'E3', 'E4', 'E5'];
+
+const SEASON_LABELS: Record<'summer' | 'equinox' | 'winter', string> = {
+  summer: 'Verano',
+  equinox: 'Equinoccio',
+  winter: 'Invierno',
+};
+
+export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
+  const distSummary =
+    p.measurePoints.length === 2
+      ? Math.hypot(
+          p.measurePoints[1].x - p.measurePoints[0].x,
+          p.measurePoints[1].z - p.measurePoints[0].z
+        ).toFixed(1)
+      : null;
+
+  return (
+    <aside className="panel-left">
+      <div className="panel-header">
+        <span>Controles Arqueológicos</span>
+        <span style={{ fontSize: 10, color: '#94a3b8' }}>15 Herramientas</span>
+      </div>
+      <div className="panel-scroll">
+        {/* 1-3. Modos de cámara y exploración */}
+        <div className="section-card">
+          <div className="section-title">
+            <Camera size={13} /> Cámara y Exploración
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.cameraMode === 'orbit' ? 'active' : ''}`}
+              onClick={() => p.onCameraMode('orbit')}
+            >
+              Órbita
+            </button>
+            <button
+              className={`btn ${p.cameraMode === 'first_person' ? 'active' : ''}`}
+              onClick={() => p.onCameraMode('first_person')}
+            >
+              Primera persona
+            </button>
+            <button
+              className={`btn ${p.cameraMode === 'drone' ? 'active' : ''}`}
+              onClick={() => p.onCameraMode('drone')}
+            >
+              Dron aéreo
+            </button>
+          </div>
+          {p.cameraMode !== 'orbit' && (
+            <div style={{ fontSize: 10, color: '#94a3b8' }}>
+              Mover: <strong>WASD / Flechas</strong> · Mirar: <strong>Arrastrar ratón</strong>
+              {p.cameraMode === 'drone' ? ' · Altura: Q / E' : ' · Altura ocular 1,65 m'}
+            </div>
+          )}
+          <div className="btn-row">
+            <button className="btn" onClick={() => p.onFocusPreset('overview')}>
+              <Compass size={11} /> Vista general
+            </button>
+            <button className="btn" onClick={() => p.onFocusPreset('gate')}>
+              Puerta SO (T5–T6)
+            </button>
+            <button className="btn" onClick={() => p.onFocusPreset('cistern')}>
+              Aljibe
+            </button>
+            <button className="btn" onClick={() => p.onFocusPreset('albarrana')}>
+              Albarrana
+            </button>
+            <button className="btn" onClick={() => p.onFocusPreset('malvecino')}>
+              Asedio 1118
+            </button>
+          </div>
+        </div>
+
+        {/* 5-6. Visualización por evidencias y superposición de ruinas */}
+        <div className="section-card">
+          <div className="section-title">
+            <Eye size={13} /> Evidencias y Ruinas
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.vizMode === 'material' ? 'active' : ''}`}
+              onClick={() => p.onVizMode('material')}
+            >
+              Materiales
+            </button>
+            <button
+              className={`btn ${p.vizMode === 'evidence' ? 'active' : ''}`}
+              onClick={() => p.onVizMode('evidence')}
+            >
+              Evidencia (E1–E5)
+            </button>
+          </div>
+          <div className="legend-grid">
+            {LEVELS.map((lv) => (
+              <div
+                key={lv}
+                className="legend-chip"
+                style={{ background: EVIDENCE_META[lv].color }}
+                title={`${lv}: ${EVIDENCE_META[lv].label}`}
+              >
+                {lv}
+              </div>
+            ))}
+          </div>
+          <label className="toggle-row">
+            <span>Ocultar especulativos (E4–E5)</span>
+            <input
+              type="checkbox"
+              checked={p.hideSpeculative}
+              onChange={(e) => p.onHideSpeculative(e.target.checked)}
+            />
+          </label>
+          <label className="toggle-row">
+            <span>Superponer restos arqueológicos</span>
+            <input
+              type="checkbox"
+              checked={p.showRuinsOverlay}
+              onChange={(e) => p.onShowRuinsOverlay(e.target.checked)}
+            />
+          </label>
+          <label className="toggle-row">
+            <span>Planta georreferenciada</span>
+            <input
+              type="checkbox"
+              checked={p.showFootprint}
+              onChange={(e) => p.onShowFootprint(e.target.checked)}
+            />
+          </label>
+        </div>
+
+        {/* 12. Sección del aljibe subterráneo */}
+        <div className="section-card">
+          <div className="section-title">
+            <Scissors size={13} /> Sección del Aljibe Subterráneo
+          </div>
+          <button
+            className={`btn ${p.cisternCutaway ? 'active' : ''}`}
+            onClick={() => p.onCisternCutaway(!p.cisternCutaway)}
+          >
+            {p.cisternCutaway ? 'Cerrar sección del aljibe' : 'Abrir sección del aljibe'}
+          </button>
+          <div style={{ fontSize: 10, color: '#94a3b8' }}>
+            Secciona el terreno y el muro frontal para inspeccionar el aljibe abovedado (~30 m², 7 m de profundidad) y sus arcos fajones.
+          </div>
+        </div>
+
+        {/* 9. Herramienta de medición */}
+        <div className="section-card">
+          <div className="section-title">
+            <Ruler size={13} /> Herramienta de Medición 3D
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.measureActive ? 'active' : ''}`}
+              onClick={() => p.onMeasureActive(!p.measureActive)}
+            >
+              {p.measureActive ? 'Midiendo (clic en 2 pts)' : 'Activar regla'}
+            </button>
+            {p.measurePoints.length > 0 && (
+              <button className="btn danger" onClick={p.onClearMeasure}>
+                Limpiar
+              </button>
+            )}
+          </div>
+          {distSummary && (
+            <div style={{ fontSize: 11, color: '#7dd3fc' }}>
+              Distancia horizontal: <strong>{distSummary} m</strong>
+            </div>
+          )}
+        </div>
+
+        {/* 10. Parámetros de reconstrucción ajustables */}
+        <div className="section-card">
+          <div className="section-title">
+            <Sliders size={13} /> Parámetros de Reconstrucción
+          </div>
+          <div className="slider-row">
+            <label>
+              <span>Altura de murallas Δ</span>
+              <span>{p.params.wallHeightDelta >= 0 ? '+' : ''}{p.params.wallHeightDelta.toFixed(1)} m</span>
+            </label>
+            <input
+              type="range"
+              min={-2.0}
+              max={2.0}
+              step={0.2}
+              value={p.params.wallHeightDelta}
+              onChange={(e) => p.onParams({ ...p.params, wallHeightDelta: parseFloat(e.target.value) })}
+            />
+          </div>
+          <div className="slider-row">
+            <label>
+              <span>Altura de torres Δ</span>
+              <span>{p.params.towerHeightDelta >= 0 ? '+' : ''}{p.params.towerHeightDelta.toFixed(1)} m</span>
+            </label>
+            <input
+              type="range"
+              min={-2.5}
+              max={2.5}
+              step={0.2}
+              value={p.params.towerHeightDelta}
+              onChange={(e) => p.onParams({ ...p.params, towerHeightDelta: parseFloat(e.target.value) })}
+            />
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.params.merlonStyle === 'caliphal_merlons' ? 'active' : ''}`}
+              onClick={() => p.onParams({ ...p.params, merlonStyle: 'caliphal_merlons' })}
+            >
+              Almenas califales
+            </button>
+            <button
+              className={`btn ${p.params.merlonStyle === 'flat_parapet' ? 'active' : ''}`}
+              onClick={() => p.onParams({ ...p.params, merlonStyle: 'flat_parapet' })}
+            >
+              Parapeto liso
+            </button>
+          </div>
+          <label className="toggle-row">
+            <span>Mostrar rango de incertidumbre (±m)</span>
+            <input
+              type="checkbox"
+              checked={p.params.showUncertaintyEnvelope}
+              onChange={(e) =>
+                p.onParams({ ...p.params, showUncertaintyEnvelope: e.target.checked })
+              }
+            />
+          </label>
+        </div>
+
+        {/* 11. Comparación de hipótesis alternativas */}
+        <div className="section-card">
+          <div className="section-title">
+            <GitCompare size={13} /> Hipótesis Alternativas
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.hypothesis === 'caliphal_standard' ? 'active' : ''}`}
+              onClick={() => p.onHypothesis('caliphal_standard')}
+            >
+              Califal 980 (Principal)
+            </button>
+            <button
+              className={`btn ${p.hypothesis === 'emiral_9th_century' ? 'active' : ''}`}
+              onClick={() => p.onHypothesis('emiral_9th_century')}
+            >
+              Emiral s. IX (No conf.)
+            </button>
+            <button
+              className={`btn ${p.hypothesis === 'open_albacar' ? 'active' : ''}`}
+              onClick={() => p.onHypothesis('open_albacar')}
+            >
+              Albacar abierto
+            </button>
+            <button
+              className={`btn ${p.hypothesis === 'built_garrison' ? 'active' : ''}`}
+              onClick={() => p.onHypothesis('built_garrison')}
+            >
+              Guarnición edificada
+            </button>
+          </div>
+        </div>
+
+        {/* 13. Controles de visibilidad del terreno */}
+        <div className="section-card">
+          <div className="section-title">
+            <Mountain size={13} /> Controles de Terreno (EPSG:25830)
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.terrainMode === 'present' ? 'active' : ''}`}
+              onClick={() => p.onTerrainMode('present')}
+            >
+              Terreno actual
+            </button>
+            <button
+              className={`btn ${p.terrainMode === 'medieval_hypothetical' ? 'active' : ''}`}
+              onClick={() => p.onTerrainMode('medieval_hypothetical')}
+            >
+              Medieval hipotético
+            </button>
+          </div>
+          <div className="slider-row">
+            <label>
+              <span>Opacidad del terreno</span>
+              <span>{Math.round(p.terrainOpacity * 100)}%</span>
+            </label>
+            <input
+              type="range"
+              min={0.2}
+              max={1.0}
+              step={0.05}
+              value={p.terrainOpacity}
+              onChange={(e) => p.onTerrainOpacity(parseFloat(e.target.value))}
+            />
+          </div>
+          <label className="toggle-row">
+            <span>Malla / curvas de relieve</span>
+            <input
+              type="checkbox"
+              checked={p.showContours}
+              onChange={(e) => p.onShowContours(e.target.checked)}
+            />
+          </label>
+          <label className="toggle-row">
+            <span>Etiquetas topográficas</span>
+            <input
+              type="checkbox"
+              checked={p.showLandmarks}
+              onChange={(e) => p.onShowLandmarks(e.target.checked)}
+            />
+          </label>
+        </div>
+
+        {/* 14. Simulación de luz solar */}
+        <div className="section-card">
+          <div className="section-title">
+            <Sun size={13} /> Simulación Solar (40,48° N)
+          </div>
+          <div className="slider-row">
+            <label>
+              <span>Hora solar</span>
+              <span>
+                {String(Math.floor(p.solarHour)).padStart(2, '0')}:
+                {String(Math.round((p.solarHour % 1) * 60)).padStart(2, '0')}
+              </span>
+            </label>
+            <input
+              type="range"
+              min={6.5}
+              max={19.5}
+              step={0.25}
+              value={p.solarHour}
+              onChange={(e) => p.onSolarHour(parseFloat(e.target.value))}
+            />
+          </div>
+          <div className="btn-row">
+            {(['summer', 'equinox', 'winter'] as const).map((s) => (
+              <button
+                key={s}
+                className={`btn ${p.solarSeason === s ? 'active' : ''}`}
+                onClick={() => p.onSolarSeason(s)}
+              >
+                {SEASON_LABELS[s]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 15. Exportación de modelos y datos */}
+        <div className="section-card">
+          <div className="section-title">
+            <Download size={13} /> Exportación de Modelo y Datos
+          </div>
+          <div className="btn-row">
+            <button className="btn" onClick={p.onExportGLB}>
+              <Layers size={11} /> Exportar .GLB
+            </button>
+            <button className="btn" onClick={p.onExportGeoJSON}>
+              GeoJSON
+            </button>
+            <button className="btn" onClick={p.onExportJSON}>
+              Evidencias JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+};

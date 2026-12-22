@@ -1,0 +1,127 @@
+{
+  "project": "QALAT — Proyecto de Arqueología Virtual (Alcalá la Vieja / Qal'at 'Abd al-Salam)",
+  "crs": "EPSG:25830",
+  "site_origin_utm30n": {
+    "x": 471419.0,
+    "y": 4481435.0,
+    "z": 644.0,
+    "datum": "ETRS89 / UTM huso 30N",
+    "location": "Parque Natural de Los Cerros, Alcalá de Henares, Madrid, España"
+  },
+  "sources": [
+    {
+      "id": "SRC-CM-SITE",
+      "title": "Yacimiento arqueológico de Alcalá la Vieja (Alcalá de Henares)",
+      "author": "Dirección General de Patrimonio Cultural, Comunidad de Madrid",
+      "year": 2023,
+      "type": "portal_oficial_patrimonio",
+      "url": "https://www.comunidad.madrid/patrimonio-cultural/yacimiento-alcala-vieja-alcala-henares",
+      "local_file": "research/publications/cm_yacimiento_alcala_vieja.html",
+      "status": "indexado_pendiente_descarga",
+      "key_contributions": [
+        "Visión general del recinto fortificado irregular de ~2 ha (alcazaba)",
+        "Secuencia estratigráfica desde la Edad del Bronce y época romana hasta las fases andalusí y cristiana",
+        "Documentación del perímetro defensivo, aljibe, silos, torre albarrana y arrabales extramuros"
+      ]
+    },
+    {
+      "id": "SRC-LOPEZ-2013",
+      "title": "La fortaleza de Qal'at 'Abd as-Salam. La recuperación de una dignidad perdida (Alcalá de Henares, Madrid)",
+      "author": "Miguel Ángel López Marcos, Manuel María Presas Vías, Elena Serrano Herrero, Mar Torra Pérez",
+      "journal": "Arqueología de la Arquitectura",
+      "volume": "10",
+      "pages": "1-19",
+      "year": 2013,
+      "doi": "10.3989/arq.arqt.2013.017",
+      "type": "articulo_cientifico",
+      "url": "https://arqarqt.revistas.csic.es/index.php/arqarqt/article/view/156/168",
+      "local_file": "research/publications/lopez_marcos_2013_arq_arqt.pdf",
+      "status": "indexado_metricas_extraidas",
+      "key_contributions": [
+        "Estratigrafía arquitectónica detallada de la puerta suroeste y las Torres 5 y 6 (campañas 2009–2011)",
+        "Modulación en codos andalusíes: Torre 5 (10 × 12 codos), Torre 6 (8 × 12 codos) y lienzos de muralla de 4 codos de espesor",
+        "Análisis del pasillo de doble arco de herradura, mechinales de cierre y encofrado de calicanto (tablazones de armadura)",
+        "Reaprovechamiento de sillares de caliza y granito de Complutum retallados para dovelas, pies derechos y esquinales"
+      ]
+    },
+    {
+      "id": "SRC-CM-DEC",
+      "title": "Alcalá de Henares. Alcalá la Vieja — Dossier de Patrimonio Cultural",
+      "author": "Comunidad de Madrid, Consejería de Cultura, Turismo y Deporte",
+      "year": 2021,
+      "type": "informe_oficial_pdf",
+      "url": "https://www.comunidad.madrid/sites/default/files/alcala_de_henares._alcala_la_vieja_dec.pdf",
+      "local_file": "research/publications/alcala_de_henares._alcala_la_vieja_dec.pdf",
+      "status": "indexado_pendiente_descarga",
+      "key_contributions": [
+        "Delimitación patrimonial BIC y planimetría arqueológica del conjunto",
+        "Documentación de la iglesia mudéjar cristiana, la necrópolis y los arrabales sur y oeste",
+        "Síntesis cronológica del asedio de 1118 y las reformas del siglo XIV de Pedro Tenorio"
+      ]
+    },
+    {
+      "id": "SRC-CM-TOWERS",
+      "title": "Excavación y restauración de dos torres en Alcalá la Vieja (Alcalá de Henares)",
+      "author": "Dirección General de Patrimonio Cultural, Comunidad de Madrid",
+      "year": 2022,
+      "type": "memoria_excavacion_restauracion",
+      "url": "https://www.comunidad.madrid/patrimonio-cultural/excavacion-restauracion-dos-torres-alcala-vieja-alcala-henares",
+      "local_file": "research/publications/cm_excavacion_dos_torres.html",
+      "status": "indexado_pendiente_descarga",
+      "key_contributions": [
+        "Excavaciones recientes con más de 100 metros lineales de muralla andalusí descubierta",
+        "Consolidación de dos torres defensivas rectangulares recién excavadas",
+        "Documentación métrica de las cimentaciones de doble paramento en sillería"
+      ]
+    },
+    {
+      "id": "SRC-RAMIREZ-2022",
+      "title": "Alcalá la Vieja: reinterpretando el asedio del 1118 desde la arqueología actual",
+      "author": "Mario Ramírez Galán, Rafael Montalvo Laguna",
+      "publisher": "Editorial Universidad de Alcalá",
+      "isbn": "978-84-18979-27-9",
+      "year": 2022,
+      "type": "monografia",
+      "url": "https://publicaciones.uah.es/export/sites/publicaciones/.galleries/Galeria-Servicio-de-Publicaciones/primeras-paginas/9788418979279pp.pdf",
+      "local_file": "research/publications/ramirez_montalvo_2022_9788418979279pp.pdf",
+      "status": "indexado_pendiente_descarga",
+      "key_contributions": [
+        "Arqueología del paisaje, análisis LiDAR y cuencas visuales del asedio de 1118",
+        "Papel táctico del Cerro Malvecino (695 m) y el Cerro Ecce Homo (835 m) frente a la fortaleza (644 m)",
+        "Reinterpretación de las obras de asedio, el foso defensivo y los caminos de aproximación"
+      ]
+    },
+    {
+      "id": "SRC-TORRES-BALBAS-1959",
+      "title": "Estudios de arqueología e historia urbana. Complutum, Qal'at 'Abd al-Salam y Alcalá de Henares",
+      "author": "Leopoldo Torres Balbás",
+      "journal": "Boletín de la Real Academia de la Historia",
+      "volume": "144",
+      "pages": "155-188",
+      "year": 1959,
+      "type": "articulo_fundacional",
+      "url": "https://madridislamico.org/wp-content/uploads/2020/05/TorresBalbasLeopoldoAlcala-0427.pdf",
+      "local_file": "research/publications/TorresBalbasLeopoldoAlcala-0427.pdf",
+      "status": "indexado_pendiente_descarga",
+      "key_contributions": [
+        "Identificación histórica de Qal'at 'Abd al-Salam con Alcalá la Vieja",
+        "Análisis de las crónicas árabes sobre el sistema defensivo de la Marca Media",
+        "Traslado urbano desde el cerro fortificado hacia la vega del Henares tras 1118"
+      ]
+    },
+    {
+      "id": "SRC-IGN-MDT",
+      "title": "Modelo Digital del Terreno (MDT02 / PNOA-LiDAR) — Hoja MTN50 0560 Alcalá de Henares",
+      "author": "Instituto Geográfico Nacional (IGN) / CNIG",
+      "year": 2024,
+      "type": "conjunto_geoespacial",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCapabilities",
+      "crs": "EPSG:25830",
+      "status": "servicio_wcs_configurado",
+      "key_contributions": [
+        "MDT oficial de 2 m y 5 m derivado de nubes de puntos PNOA-LiDAR",
+        "Control altimétrico real del Cerro del Castillo (644 m), Vega del Henares (~585 m), Cerro Malvecino (~695 m) y Cerro Ecce Homo (~835 m)"
+      ]
+    }
+  ]
+}

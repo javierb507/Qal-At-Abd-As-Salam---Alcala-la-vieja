@@ -1,0 +1,94 @@
+{
+  "crs": "EPSG:25830",
+  "datum": "ETRS89 / UTM Zone 30N",
+  "data_status": "SCHEMATIC_CONTROL_POINT_DEM",
+  "scientific_transparency_notice": "Interactive MVP terrain is interpolated from real documented IGN/MTN50 topographic control points (Fortress Hill 644 m, Henares Valley 584 m, Cerro Malvecino 695 m, Cerro Ecce Homo 835 m). Run scripts/terrain_processing/fetch_ign_mdt.py to replace with authoritative IGN MDT02 / PNOA-LiDAR GeoTIFF.",
+  "origin_utm": {
+    "x": 471419.0,
+    "y": 4481435.0,
+    "z": 644.0
+  },
+  "landmarks": [
+    {
+      "id": "LM-FORTRESS-HILL",
+      "name": "Cerro de Alcalá la Vieja (Main Fortress Hill)",
+      "utm_x": 471419.0,
+      "utm_y": 4481435.0,
+      "elevation_m": 644.0,
+      "local_x": 0.0,
+      "local_z": 0.0,
+      "source": "IGN MTN50 Hoja 0560 / Mendikat"
+    },
+    {
+      "id": "LM-HENARES-VALLEY",
+      "name": "Henares River Valley (Vega del Henares)",
+      "utm_x": 471320.0,
+      "utm_y": 4481760.0,
+      "elevation_m": 584.0,
+      "local_x": -99.0,
+      "local_z": -325.0,
+      "source": "IGN MTN50 Hoja 0560"
+    },
+    {
+      "id": "LM-CERRO-MALVECINO",
+      "name": "Cerro Malvecino (1118 Siege Position)",
+      "utm_x": 470850.0,
+      "utm_y": 4481200.0,
+      "elevation_m": 695.0,
+      "local_x": -569.0,
+      "local_z": 235.0,
+      "source": "IGN MTN50 / Ramírez Galán & Montalvo Laguna 2022"
+    },
+    {
+      "id": "LM-CERRO-ECCE-HOMO",
+      "name": "Cerro del Ecce Homo (Vera Cruz Tabular Peak)",
+      "utm_x": 472650.0,
+      "utm_y": 4482300.0,
+      "elevation_m": 835.0,
+      "local_x": 1231.0,
+      "local_z": -865.0,
+      "source": "IGN MTN50 Hoja 0560"
+    },
+    {
+      "id": "LM-WESTERN-RAVINE",
+      "name": "Western Defensive Ravine (Barranco Occidental)",
+      "utm_x": 471310.0,
+      "utm_y": 4481445.0,
+      "elevation_m": 608.0,
+      "local_x": -109.0,
+      "local_z": -10.0,
+      "source": "Topographic relief control"
+    },
+    {
+      "id": "LM-EASTERN-RAVINE",
+      "name": "Eastern Defensive Ravine (Barranco Oriental)",
+      "utm_x": 471540.0,
+      "utm_y": 4481430.0,
+      "elevation_m": 605.0,
+      "local_x": 121.0,
+      "local_z": 5.0,
+      "source": "Topographic relief control"
+    },
+    {
+      "id": "LM-ARRABAL-W",
+      "name": "Western Settlement Area (Arrabal Occidental)",
+      "utm_x": 471294.0,
+      "utm_y": 4481413.0,
+      "elevation_m": 632.0,
+      "local_x": -125.0,
+      "local_y": 22.0,
+      "local_z": 22.0,
+      "source": "Comunidad de Madrid BIC"
+    },
+    {
+      "id": "LM-ARRABAL-S",
+      "name": "Southern Settlement Area (Arrabal Meridional)",
+      "utm_x": 471431.0,
+      "utm_y": 4481327.0,
+      "elevation_m": 635.0,
+      "local_x": 12.0,
+      "local_z": 108.0,
+      "source": "Comunidad de Madrid BIC"
+    }
+  ]
+}

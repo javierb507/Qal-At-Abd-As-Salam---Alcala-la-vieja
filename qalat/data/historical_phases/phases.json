@@ -1,0 +1,110 @@
+{
+  "primary_scenario": "980",
+  "phases": [
+    {
+      "id": "850_hyp",
+      "year": 850,
+      "label": "c. 850 d. C. (Hipótesis s. IX)",
+      "period": "Emirato de Córdoba (Muhammad I) — Hipótesis alternativa no confirmada",
+      "is_primary": false,
+      "is_alternative_hypothesis": true,
+      "confidence": "E4–E5 (Debatida / No confirmada)",
+      "summary": "Hipótesis alternativa no confirmada que propone un núcleo fortificado emiral inicial en el siglo IX (posiblemente un perímetro menor y el arco interior de la puerta) previo a la consolidación califal del siglo X. Se trata estrictamente como hipótesis no confirmada a la espera de datación estratigráfica concluyente.",
+      "dominant_materials": ["Sillares de caliza romana reutilizados (hipotético)", "Mampostería"],
+      "key_events": [
+        "Posible fundación fronteriza bajo el emir Muhammad I (852–886)",
+        "Propuesta de un primer arco de herradura emiral en el acceso suroeste (en debate)"
+      ]
+    },
+    {
+      "id": "980",
+      "year": 980,
+      "label": "c. 980 d. C. (Califal · Principal)",
+      "period": "Califato de Córdoba (al-Hakam II / Hisham II)",
+      "is_primary": true,
+      "is_alternative_hypothesis": false,
+      "confidence": "E1–E4 (Escenario principal reconstruido)",
+      "summary": "Escenario histórico principal: alcazaba andalusí consolidada de Qal'at 'Abd al-Salam en la Marca Media (al-Tagr al-Awsat). Presenta un perímetro irregular de ~2 ha con fábrica de doble paramento en sillares de piedra caliza (reutilizados de la Complutum romana) y granito limitado, 9 torres rectangulares, puerta principal suroeste reforzada (Torres 5 y 6 con doble arco de herradura), aljibe subterráneo abovedado, silos de cereal, foso defensivo y arrabales occidental y meridional con maqbara islámica.",
+      "dominant_materials": ["Sillería caliza (sillares de Complutum)", "Bloques puntuales de granito", "Relleno de mampostería y mortero de cal"],
+      "key_events": [
+        "Consolidación del sistema defensivo califal en el corredor del Henares",
+        "Guarnición activa y desarrollo de arrabales en las laderas occidental y meridional"
+      ]
+    },
+    {
+      "id": "1100",
+      "year": 1100,
+      "label": "c. 1100 d. C. (Andalusí tardío)",
+      "period": "Taifa de Toledo / Frontera Almorávide",
+      "is_primary": false,
+      "is_alternative_hypothesis": false,
+      "confidence": "E2–E4",
+      "summary": "Plaza fuerte islámica de primera línea tras la caída de Toledo (1085). Qal'at 'Abd al-Salam se convierte en bastión avanzado bajo presión castellana constante, intensificando el almacenamiento de cereal en silos y el mantenimiento del foso y murallas.",
+      "dominant_materials": ["Sillería caliza califal (reparada)", "Parches de mampostería", "Reparaciones de tierra apisonada"],
+      "key_events": [
+        "La conquista de Toledo (1085) sitúa la fortaleza en primera línea de frontera",
+        "Preparación ante asedios prolongados; máxima dependencia del aljibe y los silos"
+      ]
+    },
+    {
+      "id": "1120",
+      "year": 1120,
+      "label": "c. 1120 d. C. (Posconquista)",
+      "period": "Control cristiano inicial (tras el asedio de 1118)",
+      "is_primary": false,
+      "is_alternative_hypothesis": false,
+      "confidence": "E2–E4",
+      "summary": "Situación inmediatamente posterior a la conquista de 1118 por el arzobispo de Toledo Bernardo de Sedirac (usando el Cerro Malvecino como posición de asedio). Daños parciales de asedio en los lienzos sur y oeste, ocupación por guarnición castellana e inicio del traslado poblacional hacia la vega del Henares (actual Alcalá de Henares).",
+      "dominant_materials": ["Sillería andalusí existente con reparaciones de asedio", "Empalizadas de madera y mampostería provisional"],
+      "key_events": [
+        "Asedio y capitulación de Qal'at 'Abd al-Salam en 1118",
+        "Cesión del señorío al Arzobispado de Toledo"
+      ]
+    },
+    {
+      "id": "1300",
+      "year": 1300,
+      "label": "c. 1300 d. C. (Cristiano medieval)",
+      "period": "Plena Edad Media · Arzobispado de Toledo / Fase mudéjar",
+      "is_primary": false,
+      "is_alternative_hypothesis": false,
+      "confidence": "E1–E4",
+      "summary": "Enclave militar secundario y simbólico conforme la vida urbana se consolida en la nueva villa al otro lado del Henares. Construcción y uso de la iglesia/ermita medieval de fábrica mudéjar con necrópolis cristiana, mientras parte del recinto andalusí cae en desuso o recibe reparaciones en ladrillo y mampostería.",
+      "dominant_materials": ["Ladrillo mudéjar", "Mampostería", "Sillares andalusíes reutilizados"],
+      "key_events": [
+        "Establecimiento de la iglesia medieval y su espacio cementerial cristiano",
+        "Contracción progresiva de los arrabales extramuros"
+      ]
+    },
+    {
+      "id": "1400",
+      "year": 1400,
+      "label": "c. 1400 d. C. (Reformas Tenorio)",
+      "period": "Reformas bajomedievales (Arzobispo Pedro Tenorio, finales s. XIV)",
+      "is_primary": false,
+      "is_alternative_hypothesis": false,
+      "confidence": "E1–E3",
+      "summary": "Gran reforma defensiva impulsada por el arzobispo Pedro Tenorio a finales del siglo XIV. Construcción/remodelación de la emblemática torre albarrana de ~12 m de altura (zócalo de mampostería y cuerpo superior de ladrillo) dominando el acceso suroeste y el foso, junto con refuerzos puntuales de los muros.",
+      "dominant_materials": ["Cuerpos superiores de ladrillo mudéjar", "Zócalos de mampostería caliza", "Mortero de cal"],
+      "key_events": [
+        "Construcción de la torre albarrana conservada hasta hoy",
+        "Última gran reforma militar previa al abandono a finales del siglo XV"
+      ]
+    },
+    {
+      "id": "present",
+      "year": 2026,
+      "label": "Restos actuales",
+      "period": "Yacimiento Arqueológico Contemporáneo (BIC)",
+      "is_primary": false,
+      "is_alternative_hypothesis": false,
+      "confidence": "E1–E2 (Restos arqueológicos directos)",
+      "summary": "Estado actual del yacimiento en el Parque Natural de Los Cerros. Conserva en pie la torre albarrana (~12 m), los basamentos consolidados de las Torres 5 y 6 y la puerta suroeste, más de 100 m lineales de muralla andalusí excavada, el aljibe subterráneo abovedado, silos excavados y el relieve natural erosionado.",
+      "dominant_materials": ["Cimentaciones consolidadas de sillería caliza", "Ladrillo y mampostería meteorizados (albarrana)", "Arcillas y yesos miocenos"],
+      "key_events": [
+        "Campañas de excavación de J. Zozaya, A. Turina y la Comunidad de Madrid (2010–2020s)",
+        "Consolidación de las Torres 5 y 6 y recuperación de nuevos tramos de muralla andalusí"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,677 @@
+import React, { useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import {
+  AlertTriangle,
+  Building2,
+  Compass,
+  Landmark,
+  Layers,
+  LocateFixed,
+  Minus,
+  Navigation,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  PersonStanding,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
+import elementsData from '../../data/evidence/elements.json';
+import phasesData from '../../data/historical_phases/phases.json';
+import bibliographyData from '../../research/publications/bibliography.json';
+import footprintGeoJson from '../../data/geometry/fortress_footprint.geojson?raw';
+import {
+  ArchitecturalElement,
+  BibliographicSource,
+  CameraMode,
+  EVIDENCE_META,
+  HistoricalPhase,
+  HypothesisPreset,
+  MeasurePoint,
+  PhaseId,
+  ReconstructionParams,
+  TerrainMode,
+  VisualizationMode,
+  localToUtm,
+} from './types/qalat';
+import { MapStyle } from './utils/mapTiles';
+import {
+  CityLandmark,
+  GeoLocationState,
+  MODERN_CITY_LANDMARKS,
+  computeDistanceAndBearingToSite,
+  latLonToLocal,
+  localToLatLon,
+} from './utils/geo';
+import { Scene3D, Scene3DHandle } from './components/Scene3D';
+import { ControlPanel } from './components/ControlPanel';
+import { InspectorPanel } from './components/InspectorPanel';
+import { TimelineBar } from './components/TimelineBar';
+import { CameraCommand, CameraFocusTarget, CameraTelemetry } from './components/CameraRig';
+
+const ALL_ELEMENTS = elementsData as unknown as ArchitecturalElement[];
+const PHASES = phasesData.phases as unknown as HistoricalPhase[];
+const SOURCES = bibliographyData.sources as unknown as BibliographicSource[];
+
+const MAP_STYLE_OPTIONS: { id: MapStyle; label: string }[] = [
+  { id: 'satellite', label: 'Satélite' },
+  { id: 'hybrid', label: 'Híbrido' },
+  { id: 'topo', label: 'Mapa' },
+  { id: 'geomorph', label: 'Relieve' },
+];
+
+export function App() {
+  const sceneRef = useRef<Scene3DHandle | null>(null);
+
+  const [phase, setPhase] = useState<PhaseId>('980');
+  const [cameraMode, setCameraMode] = useState<CameraMode>('orbit');
+  const [vizMode, setVizMode] = useState<VisualizationMode>('material');
+  const [mapStyle, setMapStyle] = useState<MapStyle>('satellite');
+  const [showModernCity, setShowModernCity] = useState(true);
+  const [hideSpeculative, setHideSpeculative] = useState(false);
+  const [showRuinsOverlay, setShowRuinsOverlay] = useState(false);
+  const [showFootprint, setShowFootprint] = useState(true);
+  const [cisternCutaway, setCisternCutaway] = useState(false);
+  const [terrainMode, setTerrainMode] = useState<TerrainMode>('present');
+  const [terrainOpacity, setTerrainOpacity] = useState(1.0);
+  const [showContours, setShowContours] = useState(false);
+  const [showLandmarks, setShowLandmarks] = useState(true);
+  const [solarHour, setSolarHour] = useState(11.0);
+  const [solarSeason, setSolarSeason] = useState<'summer' | 'equinox' | 'winter'>('equinox');
+  const [hypothesis, setHypothesis] = useState<HypothesisPreset>('caliphal_standard');
+  const [params, setParams] = useState<ReconstructionParams>({
+    wallHeightDelta: 0,
+    towerHeightDelta: 0,
+    merlonStyle: 'caliphal_merlons',
+    showUncertaintyEnvelope: false,
+  });
+
+  // Paneles plegables y buscador tipo Google Maps
+  const [leftOpen, setLeftOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  // Estado de geolocalización GPS
+  const [userGeo, setUserGeo] = useState<GeoLocationState | null>(null);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+  const [showGeoCard, setShowGeoCard] = useState(false);
+
+  const [selectedId, setSelectedId] = useState<string | null>('T5');
+  const [measureActive, setMeasureActive] = useState(false);
+  const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);
+  const [focusTarget, setFocusTarget] = useState<CameraFocusTarget | null>(null);
+  const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
+  const [telemetry, setTelemetry] = useState<CameraTelemetry>({
+    x: -115,
+    y: 78,
+    z: 150,
+    azimuthDeg: -37,
+    distanceM: 205,
+    is2D: false,
+  });
+
+  const allTowers = useMemo(
+    () => ALL_ELEMENTS.filter((el) => el.category === 'tower'),
+    []
+  );
+
+  const visibleElements = useMemo(() => {
+    return ALL_ELEMENTS.filter((el) => {
+      if (!el.active_phases.includes(phase)) return false;
+      if (hideSpeculative && EVIDENCE_META[el.evidence_level].isSpeculative) return false;
+      if (hypothesis === 'open_albacar' && el.category === 'internal') return false;
+      return true;
+    });
+  }, [phase, hideSpeculative, hypothesis]);
+
+  // Búsqueda unificada: estructuras de la fortaleza + hitos de la ciudad actual de Alcalá de Henares
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchedCity = MODERN_CITY_LANDMARKS.filter(
+      (lm) => !q || lm.name.toLowerCase().includes(q) || lm.subtitle.toLowerCase().includes(q)
+    ).slice(0, q ? 5 : 3);
+
+    const matchedEls = ALL_ELEMENTS.filter(
+      (el) =>
+        !q ||
+        el.id.toLowerCase().includes(q) ||
+        el.name.toLowerCase().includes(q) ||
+        el.category.toLowerCase().includes(q)
+    ).slice(0, q ? 8 : 5);
+
+    return { matchedCity, matchedEls };
+  }, [searchQuery]);
+
+  const selectedElement = useMemo(
+    () => ALL_ELEMENTS.find((e) => e.id === selectedId) ?? null,
+    [selectedId]
+  );
+
+  const flyToElement = (el: ArchitecturalElement) => {
+    setCameraMode('orbit');
+    setSelectedId(el.id);
+    setRightOpen(true);
+    if (!el.active_phases.includes(phase)) {
+      setPhase(el.origin_phase);
+    }
+    const { local_x: x, local_z: z } = el.position;
+    setFocusTarget({
+      position: [x - 28, 26, z + 34],
+      target: [x, 2, z],
+      nonce: Date.now(),
+    });
+  };
+
+  const flyToCityLandmark = (lm: CityLandmark) => {
+    setCameraMode('orbit');
+    setShowModernCity(true);
+    // Posicionar cámara en ángulo panorámico mostrando tanto el hito urbano como Alcalá la Vieja
+    setFocusTarget({
+      position: [lm.localX * 0.65, 380, lm.localZ * 0.65 + 750],
+      target: [lm.localX * 0.45, -35, lm.localZ * 0.45],
+      nonce: Date.now(),
+    });
+  };
+
+  const flyToCityOverview = () => {
+    setCameraMode('orbit');
+    setShowModernCity(true);
+    // Vista panorámica regional: Alcalá la Vieja en primer plano y toda Alcalá de Henares al oeste/norte
+    setFocusTarget({
+      position: [480, 560, 1250],
+      target: [-950, -35, 20],
+      nonce: Date.now(),
+    });
+  };
+
+  const applyGeoPosition = (lat: number, lon: number, accuracyM: number, isSimulated = false) => {
+    const { localX, localZ } = latLonToLocal(lat, lon);
+    const { distanceKm, bearingDeg, bearingLabel } = computeDistanceAndBearingToSite(lat, lon);
+    const inMapBounds = Math.abs(localX) <= 3300 && Math.abs(localZ) <= 3300;
+    const state: GeoLocationState = {
+      lat,
+      lon,
+      accuracyM,
+      distanceKm,
+      bearingDeg,
+      bearingLabel,
+      localX,
+      localZ,
+      inMapBounds,
+      isSimulated,
+    };
+    setUserGeo(state);
+    setGeoError(null);
+    setShowGeoCard(true);
+
+    if (inMapBounds) {
+      setCameraMode('orbit');
+      setShowModernCity(true);
+      setFocusTarget({
+        position: [localX - 90, 140, localZ + 180],
+        target: [localX, Math.abs(localX) < 520 ? 0 : -55, localZ],
+        nonce: Date.now(),
+      });
+    }
+  };
+
+  const requestRealGeolocation = () => {
+    setShowGeoCard(true);
+    if (!('geolocation' in navigator)) {
+      setGeoError('Tu navegador no soporta geolocalización GPS.');
+      return;
+    }
+    setGeoLoading(true);
+    setGeoError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGeoLoading(false);
+        applyGeoPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, false);
+      },
+      (err) => {
+        setGeoLoading(false);
+        setGeoError(
+          err.code === 1
+            ? 'Permiso de ubicación denegado. Puedes activar el GPS en el navegador o simular una visita in situ.'
+            : 'No se pudo obtener la señal GPS actual. Puedes simular una visita in situ.'
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  };
+
+  const handleHypothesisChange = (h: HypothesisPreset) => {
+    setHypothesis(h);
+    if (h === 'emiral_9th_century') {
+      setPhase('850_hyp');
+      setHideSpeculative(false);
+    } else if (h === 'caliphal_standard' || h === 'open_albacar') {
+      setPhase('980');
+    } else if (h === 'built_garrison') {
+      setPhase('980');
+      setHideSpeculative(false);
+    }
+  };
+
+  const handleFocusPreset = (preset: 'overview' | 'gate' | 'cistern' | 'albarrana' | 'malvecino') => {
+    setCameraMode('orbit');
+    const nonce = Date.now();
+    if (preset === 'overview') {
+      setFocusTarget({ position: [-115, 78, 150], target: [0, 0, 0], nonce });
+    } else if (preset === 'gate') {
+      setFocusTarget({ position: [-58, 18, 86], target: [-35, 3, 48], nonce });
+      setSelectedId('GATE-SW');
+      setRightOpen(true);
+    } else if (preset === 'cistern') {
+      setFocusTarget({ position: [14, 10, 4], target: [4, -4, -14], nonce });
+      setSelectedId('CISTERN-01');
+      setRightOpen(true);
+    } else if (preset === 'albarrana') {
+      setPhase('1400');
+      setFocusTarget({ position: [-42, 22, 92], target: [-14, 6, 62], nonce });
+      setSelectedId('ALBARRANA-01');
+      setRightOpen(true);
+    } else if (preset === 'malvecino') {
+      setFocusTarget({ position: [-300, 92, 145], target: [-20, 4, 25], nonce });
+    }
+  };
+
+  const handleCisternCutaway = (active: boolean) => {
+    setCisternCutaway(active);
+    if (active) handleFocusPreset('cistern');
+  };
+
+  const handleMeasureClick = (pt: THREE.Vector3) => {
+    setMeasurePoints((prev) => {
+      const nextPt = { x: pt.x, y: pt.y, z: pt.z };
+      if (prev.length >= 2) return [nextPt];
+      return [...prev, nextPt];
+    });
+  };
+
+  const triggerCommand = (type: CameraCommand['type']) => {
+    setCameraMode('orbit');
+    setCameraCommand({ type, nonce: Date.now() });
+  };
+
+  const downloadBlob = (content: string, filename: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const utm = localToUtm(telemetry.x, telemetry.y, telemetry.z);
+  const camLatLon = localToLatLon(telemetry.x, telemetry.z);
+  const scaleMeters = Math.max(10, Math.round((telemetry.distanceM * 0.22) / 10) * 10);
+
+  return (
+    <div className="qalat-shell">
+      {/* Barra superior estilo Google Maps */}
+      <header className="hud-topbar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+          <button
+            className="btn"
+            style={{ height: 34, padding: '0 10px' }}
+            onClick={() => setLeftOpen((v) => !v)}
+            title="Mostrar/ocultar panel de controles arqueológicos"
+          >
+            {leftOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+            <span>Controles</span>
+          </button>
+
+          {/* Buscador flotante: Fortaleza + Ciudad actual de Alcalá de Henares */}
+          <div className="gmaps-search-box">
+            <Search
+              size={14}
+              color="#94a3b8"
+              style={{ position: 'absolute', left: 12, top: 10, pointerEvents: 'none' }}
+            />
+            <input
+              className="gmaps-search-input"
+              placeholder="Buscar (T5, Aljibe, Plaza Cervantes, Catedral...)"
+              value={searchQuery}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchFocused && (
+              <div className="gmaps-search-results">
+                {searchResults.matchedCity.length > 0 && (
+                  <div style={{ padding: '4px 10px', fontSize: 10, color: '#38bdf8', fontWeight: 700 }}>
+                    ALCALÁ DE HENARES (CIUDAD ACTUAL)
+                  </div>
+                )}
+                {searchResults.matchedCity.map((lm) => (
+                  <button
+                    key={lm.id}
+                    className="gmaps-search-item"
+                    onMouseDown={() => {
+                      flyToCityLandmark(lm);
+                      setSearchQuery(lm.name);
+                      setSearchFocused(false);
+                    }}
+                  >
+                    <span>
+                      <Building2 size={11} style={{ marginRight: 5, verticalAlign: 'middle' }} />
+                      <strong>{lm.name}</strong>
+                    </span>
+                    <span style={{ fontSize: 9, color: '#94a3b8' }}>{lm.subtitle.split('·')[1] ?? ''}</span>
+                  </button>
+                ))}
+                {searchResults.matchedEls.length > 0 && (
+                  <div style={{ padding: '4px 10px', fontSize: 10, color: '#fbbf24', fontWeight: 700 }}>
+                    FORTALEZA DE ALCALÁ LA VIEJA
+                  </div>
+                )}
+                {searchResults.matchedEls.map((el) => (
+                  <button
+                    key={el.id}
+                    className="gmaps-search-item"
+                    onMouseDown={() => {
+                      flyToElement(el);
+                      setSearchQuery(el.name);
+                      setSearchFocused(false);
+                    }}
+                  >
+                    <span>
+                      <strong>{el.id}</strong> · {el.name}
+                    </span>
+                    <span
+                      className="evidence-badge"
+                      style={{ background: EVIDENCE_META[el.evidence_level].color, fontSize: 9 }}
+                    >
+                      {el.evidence_level}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="transparency-banner">
+          <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+          <span>
+            <strong>Transparencia científica:</strong> Ortofoto aérea real (6,8 km) sobre MDT
+            esquemático IGN y plantas provisionales pendientes de CAD.
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+          <div className="utm-telemetry" title="Coordenadas WGS84 y ETRS89 / UTM Huso 30N (EPSG:25830)">
+            <Landmark size={11} color="#f59e0b" style={{ verticalAlign: 'middle', marginRight: 5 }} />
+            {camLatLon.lat.toFixed(4)}° N, {Math.abs(camLatLon.lon).toFixed(4)}° O · UTM X:{utm.utmX.toFixed(0)} Y:{utm.utmY.toFixed(0)}
+          </div>
+          <button
+            className="btn"
+            style={{ height: 34, padding: '0 10px' }}
+            onClick={() => setRightOpen((v) => !v)}
+            title="Mostrar/ocultar ficha de evidencia"
+          >
+            <span>Ficha</span>
+            {rightOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Escena 3D a pantalla completa */}
+      <div className="qalat-canvas-wrap">
+        <Scene3D
+          ref={sceneRef}
+          elements={visibleElements}
+          allTowers={allTowers}
+          phase={phase}
+          cameraMode={cameraMode}
+          vizMode={vizMode}
+          mapStyle={mapStyle}
+          selectedId={selectedId}
+          showRuinsOverlay={showRuinsOverlay}
+          showFootprint={showFootprint}
+          cisternCutaway={cisternCutaway}
+          terrainMode={terrainMode}
+          terrainOpacity={terrainOpacity}
+          showContours={showContours}
+          showLandmarks={showLandmarks}
+          showModernCity={showModernCity}
+          userGeo={userGeo}
+          solarHour={solarHour}
+          solarSeason={solarSeason}
+          params={params}
+          measureActive={measureActive}
+          measurePoints={measurePoints}
+          focusTarget={focusTarget}
+          cameraCommand={cameraCommand}
+          onSelectElement={(el) => {
+            setSelectedId(el.id);
+            setRightOpen(true);
+          }}
+          onSelectCityLandmark={flyToCityLandmark}
+          onMeasureClick={handleMeasureClick}
+          onTelemetry={setTelemetry}
+        />
+      </div>
+
+      {/* Tarjeta flotante de Geolocalización GPS */}
+      {showGeoCard && (
+        <div className="geo-status-card" style={{ left: leftOpen ? 312 : 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong style={{ color: '#93c5fd', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <Navigation size={13} /> Geolocalización GPS
+            </strong>
+            <button
+              className="btn"
+              style={{ padding: '2px 4px' }}
+              onClick={() => setShowGeoCard(false)}
+            >
+              <X size={12} />
+            </button>
+          </div>
+          {geoLoading && <div style={{ color: '#cbd5e1' }}>Obteniendo señal GPS del dispositivo…</div>}
+          {geoError && <div style={{ color: '#fca5a5' }}>{geoError}</div>}
+          {userGeo && (
+            <>
+              <div style={{ fontFamily: 'monospace', fontSize: 10, color: '#cbd5e1' }}>
+                WGS84: {userGeo.lat.toFixed(5)}° N, {userGeo.lon.toFixed(5)}° E (±{Math.round(userGeo.accuracyM)} m)
+              </div>
+              <div>
+                Distancia a <strong>Alcalá la Vieja</strong>:{' '}
+                <strong style={{ color: '#fde68a' }}>
+                  {userGeo.distanceKm < 1
+                    ? `${Math.round(userGeo.distanceKm * 1000)} m`
+                    : `${userGeo.distanceKm.toFixed(2)} km`}
+                </strong>{' '}
+                (rumbo {userGeo.bearingLabel} · {Math.round(userGeo.bearingDeg)}°)
+              </div>
+              {!userGeo.inMapBounds && (
+                <div style={{ fontSize: 10, color: '#94a3b8' }}>
+                  Tu posición actual está fuera del radio de 3,3 km del entorno de Alcalá de Henares.
+                </div>
+              )}
+            </>
+          )}
+          <div className="btn-row" style={{ marginTop: 2 }}>
+            <button
+              className="btn"
+              onClick={() => applyGeoPosition(40.4819, -3.3376, 8, true)}
+            >
+              Simular GPS en el yacimiento
+            </button>
+            <button
+              className="btn"
+              onClick={() => applyGeoPosition(40.4818, -3.3638, 12, true)}
+            >
+              Simular en Plaza Cervantes
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Selector de capas de mapa + Contexto Ciudad Actual (abajo izquierda) */}
+      <div className="gmaps-layers-pill" style={{ left: leftOpen ? 312 : 14 }}>
+        <Layers size={14} color="#f59e0b" style={{ marginLeft: 4 }} />
+        {MAP_STYLE_OPTIONS.map((opt) => (
+          <button
+            key={opt.id}
+            className={`btn ${mapStyle === opt.id ? 'active' : ''}`}
+            style={{ padding: '4px 8px' }}
+            onClick={() => setMapStyle(opt.id)}
+          >
+            {opt.label}
+          </button>
+        ))}
+        <div style={{ width: 1, height: 18, background: 'rgba(148,163,184,0.28)', margin: '0 2px' }} />
+        <button
+          className={`btn ${showModernCity ? 'active' : ''}`}
+          style={{ padding: '4px 8px' }}
+          onClick={() => setShowModernCity((v) => !v)}
+          title="Mostrar u ocultar el entorno urbano actual de Alcalá de Henares (6,8 km)"
+        >
+          <Building2 size={12} /> Ciudad actual
+        </button>
+        <button
+          className="btn"
+          style={{ padding: '4px 8px' }}
+          onClick={flyToCityOverview}
+          title="Vista panorámica mostrando Alcalá la Vieja y la ciudad actual de Alcalá de Henares"
+        >
+          Ver emplazamiento
+        </button>
+      </div>
+
+      {/* Controles flotantes estilo Google Maps (abajo derecha) */}
+      <div className="gmaps-nav-cluster" style={{ right: rightOpen ? 364 : 14 }}>
+        <div className="gmaps-nav-stack">
+          <button
+            className="gmaps-nav-btn"
+            title="Mi ubicación GPS (Geolocalización)"
+            style={{ color: userGeo ? '#60a5fa' : '#f1f5f9' }}
+            onClick={requestRealGeolocation}
+          >
+            <LocateFixed size={17} />
+          </button>
+          <button
+            className="gmaps-nav-btn"
+            title="Alinear al Norte"
+            onClick={() => triggerCommand('reset_north')}
+          >
+            <Compass
+              size={18}
+              color="#ef4444"
+              style={{ transform: `rotate(${-telemetry.azimuthDeg}deg)`, transition: 'transform 0.12s' }}
+            />
+          </button>
+          <button
+            className="gmaps-nav-btn"
+            title="Alternar vista 2D (cenital) / 3D (inclinada)"
+            onClick={() => triggerCommand('toggle_2d_3d')}
+          >
+            {telemetry.is2D ? '3D' : '2D'}
+          </button>
+          <button
+            className="gmaps-nav-btn"
+            title="Acercar zoom"
+            onClick={() => triggerCommand('zoom_in')}
+          >
+            <Plus size={16} />
+          </button>
+          <button
+            className="gmaps-nav-btn"
+            title="Alejar zoom"
+            onClick={() => triggerCommand('zoom_out')}
+          >
+            <Minus size={16} />
+          </button>
+          <button
+            className="gmaps-nav-btn"
+            title="Explorar a pie (Primera Persona en la Puerta Suroeste)"
+            style={{ color: cameraMode === 'first_person' ? '#fbbf24' : '#f1f5f9' }}
+            onClick={() => setCameraMode(cameraMode === 'first_person' ? 'orbit' : 'first_person')}
+          >
+            <PersonStanding size={17} />
+          </button>
+        </div>
+
+        <div className="gmaps-scale-bar">
+          <span>{scaleMeters >= 1000 ? `${(scaleMeters / 1000).toFixed(1)} km` : `${scaleMeters} m`}</span>
+          <div className="gmaps-scale-line" />
+        </div>
+      </div>
+
+      {/* Panel izquierdo plegable: Controles arqueológicos */}
+      {leftOpen && (
+        <ControlPanel
+          cameraMode={cameraMode}
+          onCameraMode={setCameraMode}
+          onFocusPreset={handleFocusPreset}
+          vizMode={vizMode}
+          onVizMode={setVizMode}
+          hideSpeculative={hideSpeculative}
+          onHideSpeculative={setHideSpeculative}
+          showRuinsOverlay={showRuinsOverlay}
+          onShowRuinsOverlay={setShowRuinsOverlay}
+          showFootprint={showFootprint}
+          onShowFootprint={setShowFootprint}
+          cisternCutaway={cisternCutaway}
+          onCisternCutaway={handleCisternCutaway}
+          measureActive={measureActive}
+          onMeasureActive={(v) => {
+            setMeasureActive(v);
+            if (!v) setMeasurePoints([]);
+          }}
+          measurePoints={measurePoints}
+          onClearMeasure={() => setMeasurePoints([])}
+          params={params}
+          onParams={setParams}
+          hypothesis={hypothesis}
+          onHypothesis={handleHypothesisChange}
+          terrainMode={terrainMode}
+          onTerrainMode={setTerrainMode}
+          terrainOpacity={terrainOpacity}
+          onTerrainOpacity={setTerrainOpacity}
+          showContours={showContours}
+          onShowContours={setShowContours}
+          showLandmarks={showLandmarks}
+          onShowLandmarks={setShowLandmarks}
+          solarHour={solarHour}
+          onSolarHour={setSolarHour}
+          solarSeason={solarSeason}
+          onSolarSeason={setSolarSeason}
+          onExportGLB={() => sceneRef.current?.exportGLB(`qalat_alcala_la_vieja_${phase}.glb`)}
+          onExportJSON={() =>
+            downloadBlob(JSON.stringify(ALL_ELEMENTS, null, 2), 'qalat_evidencias.json', 'application/json')
+          }
+          onExportGeoJSON={() =>
+            downloadBlob(footprintGeoJson, 'qalat_planta_epsg25830.geojson', 'application/geo+json')
+          }
+        />
+      )}
+
+      {/* Panel derecho plegable: Inspector de evidencias */}
+      {rightOpen && (
+        <InspectorPanel
+          selected={selectedElement}
+          allElements={visibleElements}
+          sources={SOURCES}
+          onSelectElement={flyToElement}
+        />
+      )}
+
+      {/* Línea temporal histórica inferior */}
+      <TimelineBar
+        phases={PHASES}
+        activePhase={phase}
+        onSelectPhase={setPhase}
+      />
+    </div>
+  );
+}
+
+export default App;

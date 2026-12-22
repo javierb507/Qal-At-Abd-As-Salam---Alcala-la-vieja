@@ -1,0 +1,756 @@
+{
+  "type": "FeatureCollection",
+  "name": "qalat_alcala_la_vieja_planta",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::25830"
+    }
+  },
+  "metadata": {
+    "status": "GEOMETRÍA_ESQUEMÁTICA_PROVISIONAL_PENDIENTE_CAD",
+    "scientific_transparency_notice": "Coordenadas ancladas al origen EPSG:25830 (471419, 4481435) mediante métricas publicadas; sustituir por CAD digitalizado de excavación al incorporar los PDF locales."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PERIMETER-ALCAZABA",
+        "name": "Perímetro fortificado de Alcalá la Vieja (~2 ha)",
+        "category": "perimeter",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "geometry_source": "DIGITALIZACIÓN_ESQUEMÁTICA_PROVISIONAL"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              471457.0,
+              4481489.0
+            ],
+            [
+              471411.0,
+              4481493.0
+            ],
+            [
+              471357.0,
+              4481475.0
+            ],
+            [
+              471345.0,
+              4481429.0
+            ],
+            [
+              471375.0,
+              4481391.0
+            ],
+            [
+              471393.0,
+              4481383.0
+            ],
+            [
+              471443.0,
+              4481387.0
+            ],
+            [
+              471487.0,
+              4481415.0
+            ],
+            [
+              471489.0,
+              4481459.0
+            ],
+            [
+              471457.0,
+              4481489.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T1",
+        "name": "Torre 1 (Torre del escarpe norte-noreste)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.2,
+        "depth_m": 5.0,
+        "reconstructed_height_m": 8.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471457.0,
+          4481489.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T2",
+        "name": "Torre 2 (Torre norte sobre el valle del Henares)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.4,
+        "depth_m": 5.0,
+        "reconstructed_height_m": 8.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471411.0,
+          4481493.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T3",
+        "name": "Torre 3 (Torre angular noroeste sobre el barranco)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.5,
+        "depth_m": 5.2,
+        "reconstructed_height_m": 9.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471357.0,
+          4481475.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T4",
+        "name": "Torre 4 (Torre del flanco occidental)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.2,
+        "depth_m": 4.8,
+        "reconstructed_height_m": 8.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471345.0,
+          4481429.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T5",
+        "name": "Torre 5 (Torre oeste de flanqueo · 10×12 codos)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 5.4,
+        "depth_m": 6.5,
+        "reconstructed_height_m": 10.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471375.0,
+          4481391.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T6",
+        "name": "Torre 6 (Torre este de flanqueo · 8×12 codos)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 4.4,
+        "depth_m": 6.5,
+        "reconstructed_height_m": 10.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471393.0,
+          4481383.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T7",
+        "name": "Torre 7 (Torre sur-sureste sobre el collado)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.4,
+        "depth_m": 5.0,
+        "reconstructed_height_m": 9.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471443.0,
+          4481387.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T8",
+        "name": "Torre 8 (Torre angular sureste)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.6,
+        "depth_m": 5.2,
+        "reconstructed_height_m": 9.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471487.0,
+          4481415.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "T9",
+        "name": "Torre 9 (Torre del flanco oriental)",
+        "category": "tower",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.2,
+        "depth_m": 4.8,
+        "reconstructed_height_m": 8.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471489.0,
+          4481459.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W1",
+        "name": "Lienzo de muralla norte-noreste (T1–T2)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 46.17,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471434.0,
+          4481491.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W2",
+        "name": "Lienzo de muralla norte-noroeste (T2–T3)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 56.92,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471384.0,
+          4481484.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W3",
+        "name": "Lienzo de muralla del barranco oeste (T3–T4)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 47.54,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471351.0,
+          4481452.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W4",
+        "name": "Lienzo de muralla suroeste (T4–T5)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 48.41,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471360.0,
+          4481410.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W6",
+        "name": "Lienzo de muralla sur sobre el collado (T6–T7)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 50.16,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471418.0,
+          4481385.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W7",
+        "name": "Lienzo de muralla sureste (T7–T8)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 52.15,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471465.0,
+          4481401.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W8",
+        "name": "Lienzo de muralla del barranco este (T8–T9)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 44.05,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471488.0,
+          4481437.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "W9",
+        "name": "Lienzo de muralla noreste (T9–T1)",
+        "category": "wall",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 2.2,
+        "depth_m": 43.86,
+        "reconstructed_height_m": 6.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471473.0,
+          4481474.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GATE-SW",
+        "name": "Puerta Principal Suroeste (Cuerpo de puerta)",
+        "category": "entrance",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 12.0,
+        "depth_m": 6.5,
+        "reconstructed_height_m": 8.2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471384.0,
+          4481387.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ARCH-EXT",
+        "name": "Arco de Herradura Exterior (Fase califal)",
+        "category": "arch",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 3.4,
+        "depth_m": 1.1,
+        "reconstructed_height_m": 4.6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471382.9,
+          4481384.7,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ARCH-INT",
+        "name": "Arco de Herradura Interior (Zaguán)",
+        "category": "arch",
+        "origin_phase": "850_hyp",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 3.2,
+        "depth_m": 1.0,
+        "reconstructed_height_m": 4.4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471385.0,
+          4481389.1,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PASSAGE-SW",
+        "name": "Pasillo de Entrada Suroeste (Zaguán)",
+        "category": "entrance",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 3.2,
+        "depth_m": 7.5,
+        "reconstructed_height_m": 4.4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471384.0,
+          4481387.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CISTERN-01",
+        "name": "Aljibe Subterráneo Abovedado",
+        "category": "cistern",
+        "origin_phase": "980",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 5.0,
+        "depth_m": 6.2,
+        "reconstructed_height_m": 7.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471423.0,
+          4481449.0,
+          637.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "SILOS-01",
+        "name": "Silos Subterráneos de Almacenamiento (Sector occidental)",
+        "category": "silos",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 12.0,
+        "depth_m": 10.0,
+        "reconstructed_height_m": 2.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471391.0,
+          4481443.0,
+          641.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "DITCH-SW",
+        "name": "Foso Defensivo Suroeste",
+        "category": "ditch",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 5.2,
+        "depth_m": 52.0,
+        "reconstructed_height_m": 3.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471381.0,
+          4481373.0,
+          641.4
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "INTERNAL-BARRACKS",
+        "name": "Cuarteles de Guarnición y Servicios (Hipotético)",
+        "category": "internal",
+        "origin_phase": "980",
+        "evidence_level": "E5",
+        "is_placeholder_geometry": true,
+        "width_m": 24.0,
+        "depth_m": 7.5,
+        "reconstructed_height_m": 4.2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471387.0,
+          4481461.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "INTERNAL-COMMAND",
+        "name": "Residencia del Alcaide / Patio de Mando (Hipotético)",
+        "category": "internal",
+        "origin_phase": "980",
+        "evidence_level": "E4",
+        "is_placeholder_geometry": true,
+        "width_m": 16.0,
+        "depth_m": 14.0,
+        "reconstructed_height_m": 5.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471443.0,
+          4481453.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ALBARRANA-01",
+        "name": "Torre Albarrana (Fase cristiana bajomedieval)",
+        "category": "albarrana",
+        "origin_phase": "1400",
+        "evidence_level": "E1",
+        "is_placeholder_geometry": true,
+        "width_m": 5.8,
+        "depth_m": 5.8,
+        "reconstructed_height_m": 13.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471405.0,
+          4481373.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CHURCH-01",
+        "name": "Iglesia / Ermita Medieval Mudéjar",
+        "category": "church",
+        "origin_phase": "1300",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 8.5,
+        "depth_m": 16.0,
+        "reconstructed_height_m": 7.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471437.0,
+          4481423.0,
+          644.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ARRABAL-W",
+        "name": "Arrabal Occidental (Asentamiento extramuros)",
+        "category": "settlement",
+        "origin_phase": "980",
+        "evidence_level": "E4",
+        "is_placeholder_geometry": true,
+        "width_m": 55.0,
+        "depth_m": 48.0,
+        "reconstructed_height_m": 3.6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471294.0,
+          4481413.0,
+          632.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ARRABAL-S",
+        "name": "Arrabal Meridional (Asentamiento extramuros)",
+        "category": "settlement",
+        "origin_phase": "980",
+        "evidence_level": "E4",
+        "is_placeholder_geometry": true,
+        "width_m": 65.0,
+        "depth_m": 45.0,
+        "reconstructed_height_m": 3.6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471431.0,
+          4481327.0,
+          635.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "NECROPOLIS-S",
+        "name": "Necrópolis Documentada (Maqbara islámica y fase cristiana)",
+        "category": "necropolis",
+        "origin_phase": "980",
+        "evidence_level": "E2",
+        "is_placeholder_geometry": true,
+        "width_m": 38.0,
+        "depth_m": 28.0,
+        "reconstructed_height_m": 0.55
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          471495.0,
+          4481343.0,
+          634.0
+        ]
+      }
+    }
+  ]
+}

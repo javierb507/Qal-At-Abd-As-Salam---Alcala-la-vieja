@@ -1,0 +1,27 @@
+{
+  "comment": "PDAL pipeline to classify bare-earth ground returns from CNIG PNOA-LiDAR (.laz) for Hoja MTN50 0560 (Alcalá de Henares) and export a 1 m GeoTIFF DEM in EPSG:25830.",
+  "pipeline": [
+    {
+      "type": "readers.las",
+      "filename": "../../data/terrain/PNOA_2023_MAD_471_4482_LIDAR.laz",
+      "override_srs": "EPSG:25830"
+    },
+    {
+      "type": "filters.crop",
+      "bounds": "([470200, 473000], [4480600, 4482600])"
+    },
+    {
+      "type": "filters.range",
+      "limits": "Classification[2:2]"
+    },
+    {
+      "type": "writers.gdal",
+      "filename": "../../data/terrain/alcala_la_vieja_lidar_1m_25830.tif",
+      "gdaldriver": "GTiff",
+      "output_type": "idw",
+      "resolution": 1.0,
+      "radius": 2.5,
+      "override_srs": "EPSG:25830"
+    }
+  ]
+}

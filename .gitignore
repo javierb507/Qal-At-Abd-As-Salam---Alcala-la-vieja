@@ -1,0 +1,22 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Large raw geospatial/LiDAR files (regenerated via scripts)
+*.laz
+*.las
+*.tif
+*.tiff
