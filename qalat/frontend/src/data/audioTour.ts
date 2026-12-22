@@ -3,6 +3,7 @@ import { localToLatLon } from '../utils/geo';
 
 export interface TourStop {
   id: string;
+  audioSlug: string;
   number: number;
   title: string;
   subtitle: string;
@@ -37,6 +38,7 @@ function makeStop(
 export const AUDIO_TOUR_STOPS: TourStop[] = [
   makeStop({
     id: 'STOP-1-FOSO',
+    audioSlug: 'stop_1_foso',
     number: 1,
     title: 'El collado sur y el foso defensivo',
     subtitle: 'Aproximación histórica a Qal\'at \'Abd al-Salam (c. 980 d. C.)',
@@ -54,6 +56,7 @@ export const AUDIO_TOUR_STOPS: TourStop[] = [
   }),
   makeStop({
     id: 'STOP-2-PUERTA',
+    audioSlug: 'stop_2_puerta',
     number: 2,
     title: 'Puerta Suroeste, Torres 5 y 6 y arcos de herradura',
     subtitle: 'Modulación en codos andalusíes y sillares de Complutum',
@@ -71,6 +74,7 @@ export const AUDIO_TOUR_STOPS: TourStop[] = [
   }),
   makeStop({
     id: 'STOP-3-ALJIBE',
+    audioSlug: 'stop_3_aljibe',
     number: 3,
     title: 'El aljibe subterráneo abovedado',
     subtitle: 'Ingeniería hidráulica para resistir asedios (~30 m² · 7 m prof.)',
@@ -88,6 +92,7 @@ export const AUDIO_TOUR_STOPS: TourStop[] = [
   }),
   makeStop({
     id: 'STOP-4-EVIDENCIA',
+    audioSlug: 'stop_4_evidencia',
     number: 4,
     title: 'Silos, vida en la alcazaba y transparencia científica',
     subtitle: 'Cómo distinguimos restos reales (E1–E2) de hipótesis (E4–E5)',
@@ -105,6 +110,7 @@ export const AUDIO_TOUR_STOPS: TourStop[] = [
   }),
   makeStop({
     id: 'STOP-5-ALBARRANA',
+    audioSlug: 'stop_5_albarrana',
     number: 5,
     title: 'Fase cristiana: Iglesia Mudéjar y Torre Albarrana',
     subtitle: 'Reformas del arzobispo Pedro Tenorio (finales del siglo XIV)',
@@ -122,6 +128,7 @@ export const AUDIO_TOUR_STOPS: TourStop[] = [
   }),
   makeStop({
     id: 'STOP-6-CIUDAD',
+    audioSlug: 'stop_6_ciudad',
     number: 6,
     title: 'El asedio de 1118 y el nacimiento de la Alcalá actual',
     subtitle: 'Desde Cerro Malvecino y Los Cerros hacia la vega del Henares',

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { AUDIO_TOUR_STOPS, TourStop } from '../data/audioTour';
 
+type NarratorVoice = 'alvaro' | 'elvira';
+
 interface AudioGuidePanelProps {
   open: boolean;
   activeStopIndex: number;
@@ -23,6 +25,13 @@ interface AudioGuidePanelProps {
   onSelectStop: (index: number) => void;
   onToggleGpsProximity: (enabled: boolean) => void;
   onSimulateProximityStop: (index: number) => void;
+}
+
+function formatTime(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 export const AudioGuidePanel: React.FC<AudioGuidePanelProps> = ({
@@ -36,126 +45,136 @@ export const AudioGuidePanel: React.FC<AudioGuidePanelProps> = ({
   onToggleGpsProximity,
   onSimulateProximityStop,
 }) => {
+  const [narrator, setNarrator] = useState<NarratorVoice>('alvaro');
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [autoAdvance, setAutoAdvance] = useState(true);
   const [rate, setRate] = useState(1.0);
-  const [speechSupported] = useState(
-    () => typeof window !== 'undefined' && 'speechSynthesis' in window
-  );
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const autoAdvanceRef = useRef(autoAdvance);
   autoAdvanceRef.current = autoAdvance;
 
   const stop = AUDIO_TOUR_STOPS[activeStopIndex] ?? AUDIO_TOUR_STOPS[0];
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  const audioSrc = `${baseUrl}audio/${stop.audioSlug}_${narrator}.mp3`;
 
   const stopAudio = () => {
-    if (speechSupported) {
-      window.speechSynthesis.cancel();
+    const el = audioRef.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
     }
-    utteranceRef.current = null;
     setIsPlaying(false);
-    setIsPaused(false);
+    setCurrentTime(0);
   };
 
-  const speakStop = (targetStop: TourStop, stopIdx: number, speechRate: number) => {
-    if (!speechSupported) return;
-    window.speechSynthesis.cancel();
-
-    const utt = new SpeechSynthesisUtterance(targetStop.narration);
-    utt.lang = 'es-ES';
-    utt.rate = speechRate;
-    utt.pitch = 1.0;
-
-    // Pick best available Spanish voice
-    const voices = window.speechSynthesis.getVoices();
-    const esVoice =
-      voices.find((v) => v.lang.toLowerCase() === 'es-es' && /mónica|jorge|lucia|google|paulina/i.test(v.name)) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith('es-es')) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith('es'));
-    if (esVoice) utt.voice = esVoice;
-
-    utt.onstart = () => {
-      setIsPlaying(true);
-      setIsPaused(false);
-    };
-    utt.onend = () => {
-      setIsPlaying(false);
-      setIsPaused(false);
-      if (autoAdvanceRef.current && stopIdx < AUDIO_TOUR_STOPS.length - 1) {
-        onSelectStop(stopIdx + 1);
-      }
-    };
-    utt.onerror = () => {
-      setIsPlaying(false);
-      setIsPaused(false);
-    };
-
-    utteranceRef.current = utt;
-    window.speechSynthesis.speak(utt);
-  };
-
-  // Stop speech when panel closes or component unmounts
+  // Pause & reset when panel closes
   useEffect(() => {
     if (!open) {
       stopAudio();
     }
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // If user switches stop while playing (or auto-advance triggers), narrate new stop
-  const prevStopRef = useRef(activeStopIndex);
+  // Sync playback rate
   useEffect(() => {
-    if (prevStopRef.current !== activeStopIndex) {
-      prevStopRef.current = activeStopIndex;
-      if (open && (isPlaying || autoAdvanceRef.current)) {
-        speakStop(stop, activeStopIndex, rate);
-      }
+    if (audioRef.current) {
+      audioRef.current.playbackRate = rate;
+    }
+  }, [rate]);
+
+  // Reload and auto-play when switching stop or narrator while active
+  const prevSrcRef = useRef(audioSrc);
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || prevSrcRef.current === audioSrc) return;
+    prevSrcRef.current = audioSrc;
+    const shouldResume = open && (isPlaying || autoAdvanceRef.current);
+    el.load();
+    el.playbackRate = rate;
+    setCurrentTime(0);
+    if (shouldResume) {
+      el.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStopIndex]);
+  }, [audioSrc]);
 
   if (!open) return null;
 
   const handlePlayPause = () => {
-    if (!speechSupported) return;
-    if (isPlaying && !isPaused) {
-      window.speechSynthesis.pause();
-      setIsPaused(true);
-    } else if (isPaused) {
-      window.speechSynthesis.resume();
-      setIsPaused(false);
+    const el = audioRef.current;
+    if (!el) return;
+    if (isPlaying) {
+      el.pause();
+      setIsPlaying(false);
     } else {
-      speakStop(stop, activeStopIndex, rate);
+      el.playbackRate = rate;
+      el.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     }
   };
 
-  const handleRateChange = (newRate: number) => {
-    setRate(newRate);
-    if (isPlaying) {
-      speakStop(stop, activeStopIndex, newRate);
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const t = parseFloat(e.target.value);
+    if (audioRef.current) {
+      audioRef.current.currentTime = t;
     }
+    setCurrentTime(t);
   };
 
   return (
     <section
       className="audioguide-panel"
       style={{ left: leftPanelOpen ? 312 : 14 }}
-      aria-label="Audioguía científica y ruta guiada"
+      aria-label="Audioguía científica neuronal y ruta guiada"
     >
+      <audio
+        ref={audioRef}
+        src={audioSrc}
+        preload="auto"
+        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onEnded={() => {
+          setIsPlaying(false);
+          if (autoAdvanceRef.current && activeStopIndex < AUDIO_TOUR_STOPS.length - 1) {
+            onSelectStop(activeStopIndex + 1);
+          }
+        }}
+      />
+
       <div className="audioguide-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <Headphones size={15} color="#fbbf24" />
-          <strong>Audioguía Científica · Parada {stop.number}/{AUDIO_TOUR_STOPS.length}</strong>
+          <strong>Audioguía Neuronal · Parada {stop.number}/{AUDIO_TOUR_STOPS.length}</strong>
         </div>
         <button className="btn" style={{ padding: '2px 5px' }} onClick={onClose} title="Cerrar audioguía">
           <X size={13} />
         </button>
+      </div>
+
+      {/* Selector de voz neuronal (calidad estudio) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+        <span style={{ fontSize: 10, color: '#94a3b8' }}>Voz neuronal (es-ES):</span>
+        <div className="btn-row" style={{ gap: 4 }}>
+          <button
+            className={`btn ${narrator === 'alvaro' ? 'active' : ''}`}
+            style={{ padding: '3px 7px', fontSize: 10 }}
+            onClick={() => setNarrator('alvaro')}
+          >
+            Álvaro (Documental)
+          </button>
+          <button
+            className={`btn ${narrator === 'elvira' ? 'active' : ''}`}
+            style={{ padding: '3px 7px', fontSize: 10 }}
+            onClick={() => setNarrator('elvira')}
+          >
+            Elvira (Guía)
+          </button>
+        </div>
       </div>
 
       {/* Selector numérico de las 6 paradas */}
@@ -178,7 +197,26 @@ export const AudioGuidePanel: React.FC<AudioGuidePanelProps> = ({
         <div style={{ fontSize: 11, color: '#fbbf24', marginTop: 1 }}>{stop.subtitle}</div>
       </div>
 
-      {/* Subtítulos / Transcripción científica */}
+      {/* Barra de progreso del audio neuronal */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 10, fontFamily: 'monospace', color: '#cbd5e1', minWidth: 30 }}>
+          {formatTime(currentTime)}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={duration || 1}
+          step={0.1}
+          value={currentTime}
+          onChange={handleSeek}
+          style={{ flex: 1, accentColor: '#f59e0b' }}
+        />
+        <span style={{ fontSize: 10, fontFamily: 'monospace', color: '#94a3b8', minWidth: 30 }}>
+          {formatTime(duration)}
+        </span>
+      </div>
+
+      {/* Transcripción científica */}
       <div className="audioguide-transcript">{stop.narration}</div>
 
       {/* Controles de reproducción */}
@@ -192,11 +230,11 @@ export const AudioGuidePanel: React.FC<AudioGuidePanelProps> = ({
           >
             <ChevronLeft size={13} />
           </button>
-          <button className="btn active" onClick={handlePlayPause} disabled={!speechSupported}>
-            {isPlaying && !isPaused ? <Pause size={13} /> : <Play size={13} />}
-            <span>{isPlaying && !isPaused ? 'Pausar' : isPaused ? 'Reanudar' : 'Escuchar'}</span>
+          <button className="btn active" onClick={handlePlayPause}>
+            {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+            <span>{isPlaying ? 'Pausar' : 'Escuchar'}</span>
           </button>
-          {isPlaying && (
+          {(isPlaying || currentTime > 0) && (
             <button className="btn danger" onClick={stopAudio} title="Detener narración">
               <Square size={11} />
             </button>
@@ -218,7 +256,7 @@ export const AudioGuidePanel: React.FC<AudioGuidePanelProps> = ({
               key={r}
               className={`btn ${rate === r ? 'active' : ''}`}
               style={{ padding: '3px 5px', fontSize: 10 }}
-              onClick={() => handleRateChange(r)}
+              onClick={() => setRate(r)}
             >
               {r}x
             </button>
