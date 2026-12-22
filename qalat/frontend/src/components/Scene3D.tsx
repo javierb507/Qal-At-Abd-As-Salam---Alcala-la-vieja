@@ -1,7 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer, Line, Sky } from '@react-three/drei';
+import { Environment, Html, Lightformer, Line, Sky } from '@react-three/drei';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import {
   ArchitecturalElement,
@@ -20,6 +20,7 @@ import { FortressElement } from './FortressElement';
 import { CameraCommand, CameraFocusTarget, CameraRig, CameraTelemetry } from './CameraRig';
 import { MeasurementTool } from './MeasurementTool';
 import { CityLandmark, GeoLocationState } from '../utils/geo';
+import { AUDIO_TOUR_STOPS } from '../data/audioTour';
 
 export interface Scene3DHandle {
   exportGLB: (filename: string) => void;
@@ -41,6 +42,8 @@ interface Scene3DProps {
   showContours: boolean;
   showLandmarks: boolean;
   showModernCity: boolean;
+  audioGuideOpen: boolean;
+  activeTourStopIndex: number;
   userGeo: GeoLocationState | null;
   solarHour: number;
   solarSeason: 'summer' | 'equinox' | 'winter';
@@ -51,6 +54,7 @@ interface Scene3DProps {
   cameraCommand: CameraCommand | null;
   onSelectElement: (el: ArchitecturalElement) => void;
   onSelectCityLandmark: (lm: CityLandmark) => void;
+  onSelectTourStop: (idx: number) => void;
   onMeasureClick: (pt: THREE.Vector3) => void;
   onTelemetry: (t: CameraTelemetry) => void;
 }
@@ -247,6 +251,27 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
         userGeo={props.userGeo}
         onSelectCityLandmark={props.onSelectCityLandmark}
       />
+
+      {/* Marcadores 3D numerados de la Audioguía Científica (1–6) */}
+      {props.audioGuideOpen &&
+        AUDIO_TOUR_STOPS.map((st, idx) => {
+          const y = getTerrainHeight(st.localX, st.localZ, props.terrainMode) + 12.5;
+          const isActive = idx === props.activeTourStopIndex;
+          return (
+            <Html key={st.id} position={[st.localX, y, st.localZ]} center zIndexRange={[10, 0]}>
+              <button
+                className={`tour-pin-3d ${isActive ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onSelectTourStop(idx);
+                }}
+                title={`Parada ${st.number}: ${st.title}`}
+              >
+                {st.number}
+              </button>
+            </Html>
+          );
+        })}
 
       <MeasurementTool points={props.measurePoints} />
 

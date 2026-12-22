@@ -1,9 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
   AlertTriangle,
   Building2,
   Compass,
+  Headphones,
   Landmark,
   Layers,
   LocateFixed,
@@ -49,7 +50,9 @@ import { Scene3D, Scene3DHandle } from './components/Scene3D';
 import { ControlPanel } from './components/ControlPanel';
 import { InspectorPanel } from './components/InspectorPanel';
 import { TimelineBar } from './components/TimelineBar';
+import { AudioGuidePanel } from './components/AudioGuidePanel';
 import { CameraCommand, CameraFocusTarget, CameraTelemetry } from './components/CameraRig';
+import { AUDIO_TOUR_STOPS, TourStop } from './data/audioTour';
 
 const ALL_ELEMENTS = elementsData as unknown as ArchitecturalElement[];
 const PHASES = phasesData.phases as unknown as HistoricalPhase[];
@@ -94,11 +97,16 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
-  // Estado de geolocalización GPS
+  // Estado de geolocalización GPS y Audioguía científica
   const [userGeo, setUserGeo] = useState<GeoLocationState | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [showGeoCard, setShowGeoCard] = useState(false);
+  const [audioGuideOpen, setAudioGuideOpen] = useState(false);
+  const [activeTourStopIndex, setActiveTourStopIndex] = useState(0);
+  const [gpsProximityEnabled, setGpsProximityEnabled] = useState(false);
+  const [nearestStopInfo, setNearestStopInfo] = useState<{ stop: TourStop; distanceM: number } | null>(null);
+  const lastAutoTriggeredStopRef = useRef<number | null>(null);
 
   const [selectedId, setSelectedId] = useState<string | null>('T5');
   const [measureActive, setMeasureActive] = useState(false);
@@ -186,6 +194,78 @@ export function App() {
       target: [-950, -35, 20],
       nonce: Date.now(),
     });
+  };
+
+  const activateTourStop = (index: number) => {
+    const st = AUDIO_TOUR_STOPS[index];
+    if (!st) return;
+    setActiveTourStopIndex(index);
+    setAudioGuideOpen(true);
+    setShowGeoCard(false);
+    setCameraMode('orbit');
+    setPhase(st.phase);
+    setSelectedId(st.targetElementId);
+    setCisternCutaway(Boolean(st.openCisternCutaway));
+    setVizMode(st.vizMode ?? 'material');
+    if (st.showModernCity !== undefined) setShowModernCity(st.showModernCity);
+    setFocusTarget({
+      position: st.cameraPosition,
+      target: st.cameraTarget,
+      nonce: Date.now(),
+    });
+  };
+
+  // Seguimiento GPS en vivo (watchPosition) para disparar paradas in situ (< 30 m)
+  useEffect(() => {
+    if (!gpsProximityEnabled || !('geolocation' in navigator)) return;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { localX, localZ } = latLonToLocal(pos.coords.latitude, pos.coords.longitude);
+        const { distanceKm, bearingDeg, bearingLabel } = computeDistanceAndBearingToSite(
+          pos.coords.latitude,
+          pos.coords.longitude
+        );
+        setUserGeo({
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          accuracyM: pos.coords.accuracy,
+          distanceKm,
+          bearingDeg,
+          bearingLabel,
+          localX,
+          localZ,
+          inMapBounds: Math.abs(localX) <= 3300 && Math.abs(localZ) <= 3300,
+          isSimulated: false,
+        });
+
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        AUDIO_TOUR_STOPS.forEach((st, idx) => {
+          const d = Math.hypot(localX - st.localX, localZ - st.localZ);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        });
+        setNearestStopInfo({ stop: AUDIO_TOUR_STOPS[bestIdx], distanceM: bestDist });
+        if (bestDist <= AUDIO_TOUR_STOPS[bestIdx].triggerRadiusM && lastAutoTriggeredStopRef.current !== bestIdx) {
+          lastAutoTriggeredStopRef.current = bestIdx;
+          activateTourStop(bestIdx);
+        }
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gpsProximityEnabled]);
+
+  const simulateArrivalAtStop = (index: number) => {
+    const st = AUDIO_TOUR_STOPS[index];
+    if (!st) return;
+    applyGeoPosition(st.lat, st.lon, 6, true);
+    setNearestStopInfo({ stop: st, distanceM: 4 });
+    activateTourStop(index);
   };
 
   const applyGeoPosition = (lat: number, lon: number, accuracyM: number, isSimulated = false) => {
@@ -441,6 +521,8 @@ export function App() {
           showContours={showContours}
           showLandmarks={showLandmarks}
           showModernCity={showModernCity}
+          audioGuideOpen={audioGuideOpen}
+          activeTourStopIndex={activeTourStopIndex}
           userGeo={userGeo}
           solarHour={solarHour}
           solarSeason={solarSeason}
@@ -454,6 +536,7 @@ export function App() {
             setRightOpen(true);
           }}
           onSelectCityLandmark={flyToCityLandmark}
+          onSelectTourStop={activateTourStop}
           onMeasureClick={handleMeasureClick}
           onTelemetry={setTelemetry}
         />
@@ -514,7 +597,20 @@ export function App() {
         </div>
       )}
 
-      {/* Selector de capas de mapa + Contexto Ciudad Actual (abajo izquierda) */}
+      {/* Audioguía científica y ruta guiada (Issue #6) */}
+      <AudioGuidePanel
+        open={audioGuideOpen}
+        activeStopIndex={activeTourStopIndex}
+        leftPanelOpen={leftOpen}
+        gpsProximityEnabled={gpsProximityEnabled}
+        nearestStopInfo={nearestStopInfo}
+        onClose={() => setAudioGuideOpen(false)}
+        onSelectStop={activateTourStop}
+        onToggleGpsProximity={setGpsProximityEnabled}
+        onSimulateProximityStop={simulateArrivalAtStop}
+      />
+
+      {/* Selector de capas de mapa + Contexto Ciudad Actual + Audioguía (abajo izquierda) */}
       <div className="gmaps-layers-pill" style={{ left: leftOpen ? 312 : 14 }}>
         <Layers size={14} color="#f59e0b" style={{ marginLeft: 4 }} />
         {MAP_STYLE_OPTIONS.map((opt) => (
@@ -543,6 +639,20 @@ export function App() {
           title="Vista panorámica mostrando Alcalá la Vieja y la ciudad actual de Alcalá de Henares"
         >
           Ver emplazamiento
+        </button>
+        <button
+          className={`btn ${audioGuideOpen ? 'active' : ''}`}
+          style={{ padding: '4px 8px' }}
+          onClick={() => {
+            if (!audioGuideOpen) {
+              activateTourStop(activeTourStopIndex);
+            } else {
+              setAudioGuideOpen(false);
+            }
+          }}
+          title="Abrir ruta guiada inmersiva y audioguía científica en español (6 paradas)"
+        >
+          <Headphones size={12} /> Audioguía
         </button>
       </div>
 
