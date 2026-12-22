@@ -19,8 +19,10 @@ import { RegionalCityContext } from './RegionalCityContext';
 import { FortressElement } from './FortressElement';
 import { CameraCommand, CameraFocusTarget, CameraRig, CameraTelemetry } from './CameraRig';
 import { MeasurementTool } from './MeasurementTool';
+import { VisitRoute3D } from './VisitRoute3D';
 import { CityLandmark, GeoLocationState } from '../utils/geo';
 import { AUDIO_TOUR_STOPS } from '../data/audioTour';
+import { VisitRoute } from '../data/visitRoutes';
 
 export interface Scene3DHandle {
   exportGLB: (filename: string) => void;
@@ -44,6 +46,8 @@ interface Scene3DProps {
   showModernCity: boolean;
   audioGuideOpen: boolean;
   activeTourStopIndex: number;
+  activeVisitRoute: VisitRoute | null;
+  animateRouteWalker: boolean;
   userGeo: GeoLocationState | null;
   solarHour: number;
   solarSeason: 'summer' | 'equinox' | 'winter';
@@ -272,6 +276,12 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
             </Html>
           );
         })}
+
+      <VisitRoute3D
+        route={props.activeVisitRoute}
+        terrainMode={props.terrainMode}
+        animateWalker={props.animateRouteWalker}
+      />
 
       <MeasurementTool points={props.measurePoints} />
 

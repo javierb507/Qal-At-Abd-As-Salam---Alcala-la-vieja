@@ -16,6 +16,7 @@ import {
   PanelRightOpen,
   PersonStanding,
   Plus,
+  Route,
   Search,
   X,
 } from 'lucide-react';
@@ -51,8 +52,10 @@ import { ControlPanel } from './components/ControlPanel';
 import { InspectorPanel } from './components/InspectorPanel';
 import { TimelineBar } from './components/TimelineBar';
 import { AudioGuidePanel } from './components/AudioGuidePanel';
+import { RoutesPanel } from './components/RoutesPanel';
 import { CameraCommand, CameraFocusTarget, CameraTelemetry } from './components/CameraRig';
 import { AUDIO_TOUR_STOPS, TourStop } from './data/audioTour';
+import { VISIT_ROUTES, VisitRoute, RouteWaypoint } from './data/visitRoutes';
 
 const ALL_ELEMENTS = elementsData as unknown as ArchitecturalElement[];
 const PHASES = phasesData.phases as unknown as HistoricalPhase[];
@@ -107,6 +110,11 @@ export function App() {
   const [gpsProximityEnabled, setGpsProximityEnabled] = useState(false);
   const [nearestStopInfo, setNearestStopInfo] = useState<{ stop: TourStop; distanceM: number } | null>(null);
   const lastAutoTriggeredStopRef = useRef<number | null>(null);
+
+  // Estado de Rutas de Visita desde lugares conocidos de Alcalá de Henares
+  const [routesPanelOpen, setRoutesPanelOpen] = useState(false);
+  const [activeVisitRoute, setActiveVisitRoute] = useState<VisitRoute | null>(null);
+  const [animateRouteWalker, setAnimateRouteWalker] = useState(true);
 
   const [selectedId, setSelectedId] = useState<string | null>('T5');
   const [measureActive, setMeasureActive] = useState(false);
@@ -201,6 +209,7 @@ export function App() {
     if (!st) return;
     setActiveTourStopIndex(index);
     setAudioGuideOpen(true);
+    setRoutesPanelOpen(false);
     setShowGeoCard(false);
     setCameraMode('orbit');
     setPhase(st.phase);
@@ -211,6 +220,32 @@ export function App() {
     setFocusTarget({
       position: st.cameraPosition,
       target: st.cameraTarget,
+      nonce: Date.now(),
+    });
+  };
+
+  const handleSelectVisitRoute = (route: VisitRoute | null) => {
+    setActiveVisitRoute(route);
+    if (!route) return;
+    setRoutesPanelOpen(true);
+    setAudioGuideOpen(false);
+    setShowGeoCard(false);
+    setShowModernCity(true);
+    setCameraMode('orbit');
+    setFocusTarget({
+      position: route.overviewCam,
+      target: route.overviewTarget,
+      nonce: Date.now(),
+    });
+  };
+
+  const handleFocusWaypoint = (wp: RouteWaypoint) => {
+    setCameraMode('orbit');
+    setShowModernCity(true);
+    const isInner = Math.abs(wp.localX) < 515 && Math.abs(wp.localZ) < 515;
+    setFocusTarget({
+      position: [wp.localX - 110, isInner ? 95 : 140, wp.localZ + 180],
+      target: [wp.localX, isInner ? 0 : -52, wp.localZ],
       nonce: Date.now(),
     });
   };
@@ -523,6 +558,8 @@ export function App() {
           showModernCity={showModernCity}
           audioGuideOpen={audioGuideOpen}
           activeTourStopIndex={activeTourStopIndex}
+          activeVisitRoute={activeVisitRoute}
+          animateRouteWalker={animateRouteWalker}
           userGeo={userGeo}
           solarHour={solarHour}
           solarSeason={solarSeason}
@@ -610,7 +647,26 @@ export function App() {
         onSimulateProximityStop={simulateArrivalAtStop}
       />
 
-      {/* Selector de capas de mapa + Contexto Ciudad Actual + Audioguía (abajo izquierda) */}
+      {/* Panel de Rutas de Visita desde lugares conocidos */}
+      <RoutesPanel
+        open={routesPanelOpen}
+        activeRoute={activeVisitRoute}
+        animateWalker={animateRouteWalker}
+        leftPanelOpen={leftOpen}
+        onClose={() => {
+          setRoutesPanelOpen(false);
+          setActiveVisitRoute(null);
+        }}
+        onSelectRoute={handleSelectVisitRoute}
+        onFocusWaypoint={handleFocusWaypoint}
+        onToggleAnimateWalker={setAnimateRouteWalker}
+        onStartAudioGuide={() => {
+          setRoutesPanelOpen(false);
+          activateTourStop(0);
+        }}
+      />
+
+      {/* Selector de capas de mapa + Contexto Ciudad Actual + Rutas + Audioguía (abajo izquierda) */}
       <div className="gmaps-layers-pill" style={{ left: leftOpen ? 312 : 14 }}>
         <Layers size={14} color="#f59e0b" style={{ marginLeft: 4 }} />
         {MAP_STYLE_OPTIONS.map((opt) => (
@@ -639,6 +695,21 @@ export function App() {
           title="Vista panorámica mostrando Alcalá la Vieja y la ciudad actual de Alcalá de Henares"
         >
           Ver emplazamiento
+        </button>
+        <button
+          className={`btn ${routesPanelOpen ? 'active' : ''}`}
+          style={{ padding: '4px 8px' }}
+          onClick={() => {
+            if (!routesPanelOpen) {
+              handleSelectVisitRoute(activeVisitRoute ?? VISIT_ROUTES[0]);
+            } else {
+              setRoutesPanelOpen(false);
+              setActiveVisitRoute(null);
+            }
+          }}
+          title="Ver rutas a pie desde lugares conocidos de Alcalá de Henares"
+        >
+          <Route size={12} /> Rutas
         </button>
         <button
           className={`btn ${audioGuideOpen ? 'active' : ''}`}
