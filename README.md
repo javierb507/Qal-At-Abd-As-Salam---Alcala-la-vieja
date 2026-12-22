@@ -1,5 +1,7 @@
 # QALAT — Arqueología Virtual 3D de Alcalá la Vieja (*Qal'at 'Abd al-Salam*)
 
+[![Visor 3D en Directo](https://img.shields.io/badge/🚀_Visor_3D_en_Directo-GitHub_Pages-d97706?style=for-the-badge)](https://javierb507.github.io/Qal-At-Abd-As-Salam---Alcala-la-vieja/)
+
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-R3F%20%2B%20Drei-000000?logo=threedotjs)
