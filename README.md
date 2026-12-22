@@ -1,15 +1,60 @@
-# QALAT — Proyecto de Arqueología Virtual de Alcalá la Vieja (*Qal'at 'Abd al-Salam*)
+# QALAT — Arqueología Virtual 3D de Alcalá la Vieja (*Qal'at 'Abd al-Salam*)
 
-Reconstrucción 3D interactiva, georreferenciada y científicamente informada del yacimiento arqueológico de **Alcalá la Vieja** (*Qal'at 'Abd al-Salam*), situado en el Parque Natural de Los Cerros de **Alcalá de Henares (Madrid, España)**.
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-R3F%20%2B%20Drei-000000?logo=threedotjs)
+![CRS](https://img.shields.io/badge/SRC-EPSG%3A25830%20(ETRS89%20UTM%2030N)-2ecc71)
+![Evidencia](https://img.shields.io/badge/Transparencia%20Cient%C3%ADfica-Escala%20E1--E5-f59e0b)
+![Fases](https://img.shields.io/badge/Fases%20Hist%C3%B3ricas-850--Actualidad-8b5cf6)
 
-El proyecto combina evidencia arqueológica documentada, investigación histórica, datos geoespaciales reales (`ETRS89 / UTM Huso 30N · EPSG:25830`), cartografía satelital tipo Google Maps 3D y modelado arquitectónico paramétrico con trazabilidad epistémica completa (**E1–E5**).
+Reconstrucción 3D interactiva, georreferenciada y científicamente informada del yacimiento arqueológico de **Alcalá la Vieja** (*Qal'at 'Abd al-Salam*), fortaleza andalusí de la Marca Media situada en el Parque Natural de Los Cerros de **Alcalá de Henares (Madrid, España)**.
+
+El proyecto integra evidencia arqueológica documentada, investigación histórica, datos geoespaciales reales (`ETRS89 / UTM Huso 30N · EPSG:25830`), cartografía satelital interactiva tipo **Google Maps 3D**, geolocalización GPS y modelado arquitectónico paramétrico con trazabilidad epistémica completa (**E1–E5**).
+
+---
+
+## Galería del Visor Interactivo 3D
+
+### 1. Escenario Principal: Fortaleza Califal (c. 980 d. C.) y Ficha de Evidencia
+Reconstrucción del recinto fortificado (~2 ha) en sillería caliza reutilizada de *Complutum*, modulación en codos andalusíes (Torre 5: `10×12 codos`, Torre 6: `8×12 codos`, murallas: `4 codos`), puerta suroeste con arcos de herradura, foso con puente desmontable e inspector de 10 campos de evidencia.
+
+![Fase Califal 980 d. C. y Ficha de Evidencia](docs/screenshots/01_califal_980.png)
+
+### 2. Emplazamiento Real y Ciudad Actual de Alcalá de Henares (Entorno 6,8 km × 6,8 km)
+Vista panorámica tipo Google Earth mostrando la relación topográfica entre el cerro fortificado de **Alcalá la Vieja (644 m)**, el valle del **río Henares (584 m)** y la ciudad actual de **Alcalá de Henares** (*Plaza de Cervantes*, *Catedral Magistral*, *Palacio Arzobispal*, *Barrio del Val*, *Puente del Zulema* y *Complutum Romana*).
+
+![Emplazamiento de Alcalá la Vieja frente a la ciudad actual de Alcalá de Henares](docs/screenshots/02_emplazamiento_alcala.png)
+
+### 3. Modo de Evidencias (E1–E5), Controles Arqueológicos y Sección del Aljibe
+Visualización por código de colores de certeza arqueológica (`E1` restos medidos → `E5` reconstrucción especulativa), panel de 15 herramientas interactivas y corte transversal del aljibe subterráneo abovedado (~30 m², 7 m de profundidad).
+
+![Modo de Evidencias E1-E5 y Sección del Aljibe](docs/screenshots/03_evidencia_aljibe.png)
+
+### 4. Fase Bajomedieval (c. 1400 d. C.) — Reformas del Arzobispo Pedro Tenorio
+Incorporación de fábricas de **ladrillo mudéjar** donde están documentadas arqueológicamente: la emblemática **Torre Albarrana** (~12 m de altura conservada, `E1`) y la iglesia medieval mudéjar.
+
+![Fase 1400 d. C. y Torre Albarrana](docs/screenshots/04_fase_1400_albarrana.png)
+
+---
+
+## Ficha Geoespacial y Arqueológica del Yacimiento
+
+| Parámetro | Valor Documentado |
+| :--- | :--- |
+| **Nombre histórico** | *Qal'at 'Abd al-Salam* (Alcalá la Vieja) |
+| **Ubicación** | Parque Natural de Los Cerros, Alcalá de Henares (Madrid, España) |
+| **Coordenadas WGS84** | `40.4825° N, 3.3372° O` |
+| **Coordenadas ETRS89 / UTM 30N (`EPSG:25830`)** | `X = 471.419 m`, `Y = 4.481.435 m`, `Z = 644 m s.n.m.` |
+| **Superficie del recinto fortificado** | ~2 hectáreas (perímetro irregular con 9 torres documentadas) |
+| **Modulación constructiva (López Marcos et al., 2013)** | Torre 5: `10 × 12 codos` · Torre 6: `8 × 12 codos` · Muralla: `4 codos` |
+| **Hitos topográficos integrados** | Valle del Henares (`584 m`), Cerro Malvecino (`695 m`, asedio 1118), Cerro Ecce Homo (`835 m`) |
 
 ---
 
 ## Principio de Transparencia Científica
 
 > **La transparencia científica prevalece sobre el fotorrealismo.**  
-> En esta versión MVP, el relieve 3D se interpola a partir de puntos de control altimétricos documentados del IGN (`MDT esquemático` pendiente de ingesta del GeoTIFF oficial `MDT02 / PNOA-LiDAR`) y las plantas horizontales se etiquetan explícitamente como `DIGITALIZACIÓN_ESQUEMÁTICA_PROVISIONAL` ancladas a métricas publicadas (incluyendo la modulación en codos de López Marcos et al., 2013). Ninguna geometría provisional se presenta como levantamiento arqueológico definitivo.
+> En esta versión MVP, el relieve 3D se interpola a partir de puntos de control altimétricos documentados del IGN (`MDT esquemático` pendiente de ingesta del GeoTIFF oficial `MDT02 / PNOA-LiDAR`) y las plantas horizontales se etiquetan explícitamente como `DIGITALIZACIÓN_ESQUEMÁTICA_PROVISIONAL` ancladas a métricas publicadas. Ninguna geometría provisional se presenta como levantamiento arqueológico definitivo.
 
 ---
 
@@ -27,46 +72,11 @@ El proyecto combina evidencia arqueológica documentada, investigación históri
 
 ---
 
-## Características Principales del Visor 3D
+## Características Principales (15 Herramientas + Google Maps 3D)
 
-- **Experiencia tipo Google Maps / Google Earth 3D:**
-  - Capas de mapa reales georreferenciadas (**Satélite**, **Híbrido**, **Mapa** y **Relieve**).
-  - **Entorno regional de la ciudad actual de Alcalá de Henares (6,8 km × 6,8 km)** con silueta urbana, torre de la Catedral Magistral e hitos clicables (*Plaza de Cervantes*, *Catedral Magistral*, *Palacio Arzobispal*, *Barrio del Val*, *Puente del Zulema*, *Complutum Romana*).
-  - **Geolocalización GPS real («Mi ubicación»)** con cálculo de distancia geodésica y rumbo hacia la fortaleza, marcador azul pulsante y modo de simulación in situ.
-  - Buscador flotante con vuelo suave (*fly-to*), brújula interactiva, vista 2D/3D, zoom `+`/`−`, barra de escala métrica y telemetría **WGS84 + ETRS89 / UTM 30N (`EPSG:25830`)**.
+- **Navegación estilo Google Maps / Google Earth 3D:** capas **Satélite**, **Híbrido**, **Mapa** y **Relieve**, buscador flotante *fly-to* (torres + hitos de la Alcalá actual), brújula interactiva, alternador **2D / 3D**, zoom `+`/`−`, escala métrica dinámica y **geolocalización GPS real («Mi ubicación»)**.
 - **Las 15 herramientas arqueológicas interactivas:**
-  1. Cámara orbital · 2. Exploración en primera persona (`WASD`, 1,65 m) · 3. Dron aéreo libre (`WASD + Q/E`) · 4. Línea temporal histórica · 5. Visualización por materiales vs. niveles de evidencia (`E1–E5`) + filtro independiente para ocultar especulativos (`E4–E5`) · 6. Superposición de restos arqueológicos conservados · 7. Selección interactiva de las 9 torres (`T1`–`T9`) y todas las estructuras · 8. Panel inspector de fuentes y 10 campos de evidencia · 9. Regla de medición 3D punto a punto · 10. Parámetros de reconstrucción ajustables y envolvente de incertidumbre (`±m`) · 11. Comparador de hipótesis alternativas · 12. Sección transversal interactiva del aljibe subterráneo (~30 m², 7 m prof., arcos fajones) · 13. Controles de terreno actual vs. medieval hipotético · 14. Simulación solar precisa a 40,48° N · 15. Exportación directa a `.GLB`, `.GeoJSON` y `.JSON`.
-
----
-
-## Estructura del Repositorio
-
-```text
-.
-├── README.md                              # Documentación principal del proyecto
-├── PROMPT_ORIGINAL.md                     # Prompt original y evolución que generó el proyecto
-└── qalat/
-    ├── research/
-    │   ├── publications/                  # bibliography.json indexado y PDFs primarios
-    │   ├── historical_sources/            # Fuentes históricas y crónicas
-    │   ├── archaeological_plans/          # Planimetrías arqueológicas georreferenciadas
-    │   └── photographs/                   # Fotografía de referencia
-    ├── data/
-    │   ├── evidence/                      # Base de datos SQLite, esquema SQL y elements.json
-    │   ├── terrain/                       # Puntos de control IGN y salidas MDT02/LiDAR
-    │   ├── geometry/                      # fortress_footprint.geojson (EPSG:25830)
-    │   └── historical_phases/             # phases.json (850_hyp..present)
-    ├── models/                            # Exportaciones GLB (caliphal / christian / current_ruins)
-    ├── scripts/
-    │   ├── terrain_processing/            # Descarga WCS IGN MDT02 + pipeline PDAL PNOA-LiDAR
-    │   ├── plan_digitization/             # Descarga de publicaciones + validación GeoPandas/Shapely
-    │   └── model_generation/              # Script Blender Python API (bpy) para exportar GLB
-    ├── frontend/                          # Visor 3D: React + TypeScript + Vite + Three.js + R3F + Drei
-    └── docs/
-        ├── METODOLOGIA_ARQUEOLOGICA.md    # Escala E1–E5, disciplina material y fuentes
-        ├── ARQUITECTURA_TECNICA.md        # Diseño técnico del visor, PBR y pipelines SIG
-        └── GUIA_DE_USO.md                 # Guía rápida de las 15 herramientas interactivas
-```
+  1. Cámara orbital · 2. Primera persona (`WASD`, 1,65 m) · 3. Dron aéreo (`WASD + Q/E`) · 4. Línea temporal de 7 fases · 5. Modo Materiales vs. Evidencias (`E1–E5`) + filtro independiente para ocultar especulativos (`E4–E5`) · 6. Superposición de restos arqueológicos · 7. Selección individual de las 9 torres (`T1`–`T9`) y todas las estructuras · 8. Inspector de 10 campos y fuentes primarias · 9. Regla 3D punto a punto · 10. Parámetros ajustables y envolvente de incertidumbre (`±m`) · 11. Comparador de hipótesis alternativas · 12. Sección transversal del aljibe subterráneo · 13. Terreno actual vs. medieval hipotético · 14. Simulación solar a `40,48° N` · 15. Exportación directa a `.GLB`, `.GeoJSON` y `.JSON`.
 
 ---
 
@@ -99,9 +109,26 @@ blender --background --python qalat/scripts/model_generation/generate_qalat_blen
 
 ---
 
-## Documentación Adicional
+## Hoja de Ruta (Roadmap · Issues Abiertas)
 
-- [PROMPT_ORIGINAL.md](./PROMPT_ORIGINAL.md) — Prompt íntegro que dio origen al proyecto y su historial de iteraciones.
-- [qalat/docs/METODOLOGIA_ARQUEOLOGICA.md](./qalat/docs/METODOLOGIA_ARQUEOLOGICA.md) — Criterios científicos, escala `E1–E5` y fuentes primarias (incl. López Marcos et al., CSIC 2013).
-- [qalat/docs/ARQUITECTURA_TECNICA.md](./qalat/docs/ARQUITECTURA_TECNICA.md) — Arquitectura frontend 3D, motor de teselas satélite, texturas PBR y pipelines Python/Blender.
-- [qalat/docs/GUIA_DE_USO.md](./qalat/docs/GUIA_DE_USO.md) — Manual de uso de las 15 funcionalidades interactivas y la geolocalización GPS.
+Las próximas mejoras científicas y técnicas están organizadas en el [tablón de Issues](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues):
+
+- [#1](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/1) Ingesta real del MDT02 y nube de puntos PNOA-LiDAR (IGN Hoja 0560)
+- [#2](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/2) Digitalización CAD georreferenciada de planimetrías publicadas (CSIC 2013 y Comunidad de Madrid)
+- [#3](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/3) Integración de fotogrametría real / escaneo LiDAR (glTF) de los restos conservados (`E1`)
+- [#4](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/4) Simulación arqueológica del asedio de 1118 (cuencas visuales desde Cerro Malvecino)
+- [#5](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/5) Comparador visual *Split-Screen* (cortinilla antes/después) entre fases e hipótesis
+- [#6](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/6) Rutas guiadas inmersivas, audioguía científica y activación por proximidad GPS in situ
+- [#7](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/7) Visor estratigráfico de paramentos y Matriz de Harris interactiva
+- [#8](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/8) Pipeline automatizado Blender (`.glb`) y exportación de fichas PDF / BibTeX
+- [#9](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/9) Simulación hidrológica del Aljibe subterráneo y autonomía ante asedios
+- [#10](https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/10) PWA offline y Realidad Aumentada (WebXR) para visitas sobre el terreno
+
+---
+
+## Documentación y Referencias
+
+- [PROMPT_ORIGINAL.md](./PROMPT_ORIGINAL.md) — Prompt fundacional íntegro e historial de iteraciones.
+- [qalat/docs/METODOLOGIA_ARQUEOLOGICA.md](./qalat/docs/METODOLOGIA_ARQUEOLOGICA.md) — Escala `E1–E5`, rigor material y bibliografía primaria (López Marcos et al., CSIC 2013; Ramírez Galán & Montalvo Laguna, 2022; Torres Balbás, 1959; Comunidad de Madrid).
+- [qalat/docs/ARQUITECTURA_TECNICA.md](./qalat/docs/ARQUITECTURA_TECNICA.md) — Arquitectura frontend 3D, motor satélite, texturas PBR y pipelines SIG/Blender.
+- [qalat/docs/GUIA_DE_USO.md](./qalat/docs/GUIA_DE_USO.md) — Manual de uso del visor interactivo y la geolocalización GPS.

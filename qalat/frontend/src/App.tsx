@@ -272,7 +272,7 @@ export function App() {
       setRightOpen(true);
     } else if (preset === 'albarrana') {
       setPhase('1400');
-      setFocusTarget({ position: [-42, 22, 92], target: [-14, 6, 62], nonce });
+      setFocusTarget({ position: [-62, 40, 128], target: [-10, 8, 48], nonce });
       setSelectedId('ALBARRANA-01');
       setRightOpen(true);
     } else if (preset === 'malvecino') {
