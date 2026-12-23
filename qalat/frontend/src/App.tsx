@@ -8,6 +8,7 @@ import {
   CloudFog,
   Compass,
   Crosshair,
+  GraduationCap,
   Headphones,
   Landmark,
   Layers,
@@ -62,6 +63,8 @@ import { TimelineBar } from './components/TimelineBar';
 import { AudioGuidePanel } from './components/AudioGuidePanel';
 import { RoutesPanel } from './components/RoutesPanel';
 import { ElevationProfileCard } from './components/ElevationProfileCard';
+import { CisternHydrologyCard } from './components/CisternHydrologyCard';
+import { GlossaryEntry, GlossaryModal } from './components/GlossaryModal';
 import { ViewshedOrigin } from './components/Siege1118Overlay';
 import { CameraCommand, CameraFocusTarget, CameraTelemetry } from './components/CameraRig';
 import { AUDIO_TOUR_STOPS, TourStop } from './data/audioTour';
@@ -112,6 +115,15 @@ export function App() {
   const [viewshedOrigin, setViewshedOrigin] = useState<ViewshedOrigin>('malvecino');
   const [valleyMist, setValleyMist] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [cisternWaterLevelM, setCisternWaterLevelM] = useState(4.2);
+  const [garrisonSize, setGarrisonSize] = useState(80);
+  const [clippingEnabled, setClippingEnabled] = useState(false);
+  const [clipY, setClipY] = useState(14.0);
+  const [clipZ, setClipZ] = useState(85.0);
+  const [clipX, setClipX] = useState(85.0);
+  const [graphicsQuality, setGraphicsQuality] = useState<'high' | 'lite'>('high');
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [classroomMode, setClassroomMode] = useState(false);
   const [hideSpeculative, setHideSpeculative] = useState(false);
   const [showRuinsOverlay, setShowRuinsOverlay] = useState(false);
   const [showFootprint, setShowFootprint] = useState(true);
@@ -466,6 +478,18 @@ export function App() {
     if (active) handleFocusPreset('cistern');
   };
 
+  const handleFocusGlossaryTerm = (entry: GlossaryEntry) => {
+    setCameraMode('orbit');
+    setPhase(entry.examplePhase);
+    setSelectedId(entry.exampleElementId);
+    setCisternCutaway(Boolean(entry.openCistern));
+    setFocusTarget({
+      position: entry.cameraPosition,
+      target: entry.cameraTarget,
+      nonce: Date.now(),
+    });
+  };
+
   const handleMeasureClick = (pt: THREE.Vector3) => {
     setMeasurePoints((prev) => {
       const nextPt = { x: pt.x, y: pt.y, z: pt.z };
@@ -578,13 +602,15 @@ export function App() {
           </div>
         </div>
 
-        <div className="transparency-banner">
-          <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-          <span>
-            <strong>Transparencia científica:</strong> Ortofoto aérea real (6,8 km) sobre MDT
-            esquemático IGN y plantas provisionales pendientes de CAD.
-          </span>
-        </div>
+        {!classroomMode && (
+          <div className="transparency-banner">
+            <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+            <span>
+              <strong>Transparencia científica:</strong> Ortofoto aérea real (6,8 km) sobre MDT
+              esquemático IGN y plantas provisionales pendientes de CAD.
+            </span>
+          </div>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, pointerEvents: 'auto' }}>
           <div className="utm-telemetry" title="Coordenadas WGS84 y ETRS89 / UTM Huso 30N (EPSG:25830)">
@@ -679,6 +705,12 @@ export function App() {
           showRuinsOverlay={showRuinsOverlay}
           showFootprint={showFootprint}
           cisternCutaway={cisternCutaway}
+          cisternWaterLevelM={cisternWaterLevelM}
+          clippingEnabled={clippingEnabled}
+          clipY={clipY}
+          clipZ={clipZ}
+          clipX={clipX}
+          graphicsQuality={graphicsQuality}
           terrainMode={terrainMode}
           terrainOpacity={terrainOpacity}
           showContours={showContours}
@@ -797,6 +829,33 @@ export function App() {
         }}
       />
 
+      {/* Simulador hidrológico del Aljibe (Issue #9) */}
+      <CisternHydrologyCard
+        visible={cisternCutaway && !audioGuideOpen && !routesPanelOpen && !glossaryOpen}
+        waterLevelM={cisternWaterLevelM}
+        garrisonSize={garrisonSize}
+        leftPanelOpen={leftOpen}
+        onWaterLevelChange={setCisternWaterLevelM}
+        onGarrisonSizeChange={setGarrisonSize}
+        onClose={() => setCisternCutaway(false)}
+      />
+
+      {/* Modo Aula y Glosario 3D (Issue #17) */}
+      <GlossaryModal
+        open={glossaryOpen}
+        classroomMode={classroomMode}
+        leftPanelOpen={leftOpen}
+        onClose={() => setGlossaryOpen(false)}
+        onToggleClassroomMode={(v) => {
+          setClassroomMode(v);
+          if (v) {
+            setLeftOpen(false);
+            setRightOpen(false);
+          }
+        }}
+        onFocusTerm={handleFocusGlossaryTerm}
+      />
+
       {/* Perfil topográfico interactivo al medir 2 puntos (Issue #16) */}
       <ElevationProfileCard
         points={measurePoints}
@@ -856,6 +915,7 @@ export function App() {
           style={{ padding: '4px 8px' }}
           onClick={() => {
             if (!audioGuideOpen) {
+              setGlossaryOpen(false);
               activateTourStop(activeTourStopIndex);
             } else {
               setAudioGuideOpen(false);
@@ -864,6 +924,18 @@ export function App() {
           title="Abrir ruta guiada inmersiva y audioguía científica en español (6 paradas)"
         >
           <Headphones size={12} /> Audioguía
+        </button>
+        <button
+          className={`btn ${glossaryOpen ? 'active' : ''}`}
+          style={{ padding: '4px 8px' }}
+          onClick={() => {
+            setGlossaryOpen((v) => !v);
+            setAudioGuideOpen(false);
+            setRoutesPanelOpen(false);
+          }}
+          title="Abrir Modo Aula y glosario interactivo de arquitectura andalusí y mudéjar"
+        >
+          <GraduationCap size={12} /> Glosario
         </button>
       </div>
 
@@ -971,6 +1043,16 @@ export function App() {
           onShowSiege1118={setShowSiege1118}
           viewshedOrigin={viewshedOrigin}
           onViewshedOrigin={setViewshedOrigin}
+          clippingEnabled={clippingEnabled}
+          onClippingEnabled={setClippingEnabled}
+          clipY={clipY}
+          onClipY={setClipY}
+          clipZ={clipZ}
+          onClipZ={setClipZ}
+          clipX={clipX}
+          onClipX={setClipX}
+          graphicsQuality={graphicsQuality}
+          onGraphicsQuality={setGraphicsQuality}
           onExportGLB={() => sceneRef.current?.exportGLB(`qalat_alcala_la_vieja_${phase}.glb`)}
           onCapturePostcard={handleCapturePostcard}
           onExportJSON={() =>

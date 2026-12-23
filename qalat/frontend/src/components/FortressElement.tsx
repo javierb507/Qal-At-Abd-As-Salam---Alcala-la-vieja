@@ -20,6 +20,8 @@ interface FortressElementProps {
   selected: boolean;
   showRuinsOverlay: boolean;
   cisternCutaway: boolean;
+  cisternWaterLevelM: number;
+  clippingPlanes: THREE.Plane[];
   terrainMode: TerrainMode;
   params: ReconstructionParams;
   measureActive: boolean;
@@ -94,6 +96,8 @@ export const FortressElement: React.FC<FortressElementProps> = ({
   selected,
   showRuinsOverlay,
   cisternCutaway,
+  cisternWaterLevelM,
+  clippingPlanes,
   terrainMode,
   params,
   measureActive,
@@ -151,7 +155,7 @@ export const FortressElement: React.FC<FortressElementProps> = ({
   const { width_m: w, depth_m: d, preserved_height_m: ph, height_uncertainty_m: uncH } = element.dimensions;
 
   const ashlarProps = isEvidenceMode
-    ? { color: evidenceColor, roughness: 0.85, emissive, emissiveIntensity }
+    ? { color: evidenceColor, roughness: 0.85, emissive, emissiveIntensity, clippingPlanes, side: THREE.DoubleSide }
     : {
         map: pbr.ashlar.map,
         bumpMap: pbr.ashlar.bumpMap,
@@ -161,10 +165,12 @@ export const FortressElement: React.FC<FortressElementProps> = ({
         roughness: 0.88,
         emissive,
         emissiveIntensity,
+        clippingPlanes,
+        side: THREE.DoubleSide,
       };
 
   const rubbleProps = isEvidenceMode
-    ? { color: evidenceColor, roughness: 0.9, emissive, emissiveIntensity }
+    ? { color: evidenceColor, roughness: 0.9, emissive, emissiveIntensity, clippingPlanes, side: THREE.DoubleSide }
     : {
         map: pbr.rubble.map,
         bumpMap: pbr.rubble.bumpMap,
@@ -173,10 +179,12 @@ export const FortressElement: React.FC<FortressElementProps> = ({
         roughness: 0.94,
         emissive,
         emissiveIntensity,
+        clippingPlanes,
+        side: THREE.DoubleSide,
       };
 
   const brickProps = isEvidenceMode
-    ? { color: evidenceColor, roughness: 0.85, emissive, emissiveIntensity }
+    ? { color: evidenceColor, roughness: 0.85, emissive, emissiveIntensity, clippingPlanes, side: THREE.DoubleSide }
     : {
         map: pbr.brick.map,
         bumpMap: pbr.brick.bumpMap,
@@ -185,16 +193,20 @@ export const FortressElement: React.FC<FortressElementProps> = ({
         roughness: 0.86,
         emissive,
         emissiveIntensity,
+        clippingPlanes,
+        side: THREE.DoubleSide,
       };
 
   const roofProps = isEvidenceMode
-    ? { color: evidenceColor, roughness: 0.85 }
+    ? { color: evidenceColor, roughness: 0.85, clippingPlanes, side: THREE.DoubleSide }
     : {
         map: pbr.roof.map,
         bumpMap: pbr.roof.bumpMap,
         bumpScale: 0.22,
         color: '#f0dfd0',
         roughness: 0.82,
+        clippingPlanes,
+        side: THREE.DoubleSide,
       };
 
   const timberProps = {
@@ -202,6 +214,7 @@ export const FortressElement: React.FC<FortressElementProps> = ({
     bumpMap: pbr.timber.bumpMap,
     bumpScale: 0.12,
     roughness: 0.9,
+    clippingPlanes,
   };
 
   // Spaced merlons along curtain wall length
@@ -455,10 +468,10 @@ export const FortressElement: React.FC<FortressElementProps> = ({
               <meshStandardMaterial {...ashlarProps} />
             </mesh>
           ))}
-          {!isPresent && (
-            <mesh position={[0, 2.2, 0]}>
-              <boxGeometry args={[w - 0.1, 3.8, d - 0.1]} />
-              <meshStandardMaterial color="#186d8a" transparent opacity={0.75} roughness={0.12} metalness={0.25} />
+          {!isPresent && cisternWaterLevelM > 0.05 && (
+            <mesh position={[0, 0.5 + cisternWaterLevelM / 2, 0]}>
+              <boxGeometry args={[w - 0.1, cisternWaterLevelM, d - 0.1]} />
+              <meshStandardMaterial color="#186d8a" transparent opacity={0.76} roughness={0.12} metalness={0.25} />
             </mesh>
           )}
           <mesh position={[0, height + 0.45, -1.2]} castShadow>

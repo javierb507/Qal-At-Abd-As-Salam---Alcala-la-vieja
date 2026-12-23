@@ -41,6 +41,12 @@ interface Scene3DProps {
   showRuinsOverlay: boolean;
   showFootprint: boolean;
   cisternCutaway: boolean;
+  cisternWaterLevelM: number;
+  clippingEnabled: boolean;
+  clipY: number;
+  clipZ: number;
+  clipX: number;
+  graphicsQuality: 'high' | 'lite';
   terrainMode: TerrainMode;
   terrainOpacity: number;
   showContours: boolean;
@@ -245,10 +251,19 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
   const fogNear = props.valleyMist ? 320 : 1800;
   const fogFar = props.valleyMist ? 2600 : 6800;
 
+  const clippingPlanes = useMemo(() => {
+    if (!props.clippingEnabled) return [];
+    return [
+      new THREE.Plane(new THREE.Vector3(0, -1, 0), props.clipY),
+      new THREE.Plane(new THREE.Vector3(0, 0, -1), props.clipZ),
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), props.clipX),
+    ];
+  }, [props.clippingEnabled, props.clipY, props.clipZ, props.clipX]);
+
   return (
     <Canvas
-      shadows="percentage"
-      dpr={[1, 2]}
+      shadows={props.graphicsQuality === 'high' ? 'percentage' : false}
+      dpr={props.graphicsQuality === 'high' ? [1, 2] : [1, 1]}
       camera={{ position: [-115, 78, 150], fov: 44, near: 0.4, far: 14000 }}
       gl={{
         antialias: true,
@@ -257,6 +272,7 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
         toneMappingExposure: isNight ? 0.92 : 1.05,
       }}
       onCreated={({ gl }) => {
+        gl.localClippingEnabled = true;
         canvasDomRef.current = gl.domElement;
       }}
     >
@@ -365,6 +381,8 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
             selected={props.selectedId === el.id}
             showRuinsOverlay={props.showRuinsOverlay}
             cisternCutaway={props.cisternCutaway}
+            cisternWaterLevelM={props.cisternWaterLevelM}
+            clippingPlanes={clippingPlanes}
             terrainMode={props.terrainMode}
             params={props.params}
             measureActive={props.measureActive}

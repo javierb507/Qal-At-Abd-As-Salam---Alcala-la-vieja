@@ -65,6 +65,16 @@ interface ControlPanelProps {
   onShowSiege1118: (v: boolean) => void;
   viewshedOrigin: ViewshedOrigin;
   onViewshedOrigin: (o: ViewshedOrigin) => void;
+  clippingEnabled: boolean;
+  onClippingEnabled: (v: boolean) => void;
+  clipY: number;
+  onClipY: (v: number) => void;
+  clipZ: number;
+  onClipZ: (v: number) => void;
+  clipX: number;
+  onClipX: (v: number) => void;
+  graphicsQuality: 'high' | 'lite';
+  onGraphicsQuality: (q: 'high' | 'lite') => void;
   onExportGLB: () => void;
   onExportJSON: () => void;
   onExportGeoJSON: () => void;
@@ -474,6 +484,58 @@ export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
               </div>
             </>
           )}
+        </div>
+
+        {/* 15. Cortes Seccionales Libres 3D (Issue #15) */}
+        <div className="section-card">
+          <div className="section-title">
+            <Scissors size={13} /> Cortes Seccionales 3D (X/Y/Z)
+          </div>
+          <label className="toggle-row">
+            <span>Activar planos de corte 3D</span>
+            <input
+              type="checkbox"
+              checked={p.clippingEnabled}
+              onChange={(e) => p.onClippingEnabled(e.target.checked)}
+            />
+          </label>
+          {p.clippingEnabled && (
+            <>
+              <div className="slider-row">
+                <label><span>Corte Altura (Y)</span><span>{p.clipY.toFixed(1)} m</span></label>
+                <input type="range" min={-5} max={18} step={0.5} value={p.clipY} onChange={(e) => p.onClipY(parseFloat(e.target.value))} />
+              </div>
+              <div className="slider-row">
+                <label><span>Corte Norte–Sur (Z)</span><span>{p.clipZ.toFixed(0)} m</span></label>
+                <input type="range" min={-80} max={90} step={2} value={p.clipZ} onChange={(e) => p.onClipZ(parseFloat(e.target.value))} />
+              </div>
+              <div className="slider-row">
+                <label><span>Corte Este–Oeste (X)</span><span>{p.clipX.toFixed(0)} m</span></label>
+                <input type="range" min={-90} max={90} step={2} value={p.clipX} onChange={(e) => p.onClipX(parseFloat(e.target.value))} />
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* 11. Calidad gráfica y rendimiento (Issue #11) */}
+        <div className="section-card">
+          <div className="section-title">
+            <Sliders size={13} /> Calidad Gráfica (Rendimiento)
+          </div>
+          <div className="btn-row">
+            <button
+              className={`btn ${p.graphicsQuality === 'high' ? 'active' : ''}`}
+              onClick={() => p.onGraphicsQuality('high')}
+            >
+              Alta (Sombras + HiDPI)
+            </button>
+            <button
+              className={`btn ${p.graphicsQuality === 'lite' ? 'active' : ''}`}
+              onClick={() => p.onGraphicsQuality('lite')}
+            >
+              Ligera (Máx. FPS)
+            </button>
+          </div>
         </div>
 
         {/* 15. Exportación de modelos, datos y Postal PNG */}
