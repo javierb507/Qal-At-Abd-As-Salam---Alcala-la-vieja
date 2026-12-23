@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   CloudFog,
+  Columns,
   Compass,
   Crosshair,
   GraduationCap,
@@ -66,7 +67,11 @@ import { RoutesPanel } from './components/RoutesPanel';
 import { ElevationProfileCard } from './components/ElevationProfileCard';
 import { CisternHydrologyCard } from './components/CisternHydrologyCard';
 import { GlossaryEntry, GlossaryModal } from './components/GlossaryModal';
+import { SplitScreenOverlay } from './components/SplitScreenOverlay';
+import { PhotogrammetryConfig } from './components/PhotogrammetryOverlay';
+import { ImportedCadFeature } from './components/CadPlanOverlay';
 import { ViewshedOrigin } from './components/Siege1118Overlay';
+import { RealDemGrid, setRealDemGrid } from './utils/terrain';
 import { CameraCommand, CameraFocusTarget, CameraTelemetry } from './components/CameraRig';
 import { AUDIO_TOUR_STOPS, TourStop } from './data/audioTour';
 import { VISIT_ROUTES, VisitRoute, RouteWaypoint } from './data/visitRoutes';
@@ -127,6 +132,22 @@ export function App() {
   const [classroomMode, setClassroomMode] = useState(false);
   const [lang, setLang] = useState<Lang>('es');
   const [colorblindPalette, setColorblindPalette] = useState(false);
+  const [splitActive, setSplitActive] = useState(false);
+  const [splitPercent, setSplitPercent] = useState(50);
+  const [splitRightPhase, setSplitRightPhase] = useState<PhaseId>('present');
+  const [realDemLoaded, setRealDemLoaded] = useState(false);
+  const [demVersion, setDemVersion] = useState(0);
+  const [cadFeatures, setCadFeatures] = useState<ImportedCadFeature[]>([]);
+  const [photogrammetry, setPhotogrammetry] = useState<PhotogrammetryConfig>({
+    url: null,
+    filename: '',
+    opacity: 0.9,
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    offsetZ: 0,
+    visible: true,
+  });
   const [hideSpeculative, setHideSpeculative] = useState(false);
   const [showRuinsOverlay, setShowRuinsOverlay] = useState(false);
   const [showFootprint, setShowFootprint] = useState(true);
@@ -194,6 +215,69 @@ export function App() {
       return true;
     });
   }, [phase, hideSpeculative, hypothesis]);
+
+  const splitRightElements = useMemo(() => {
+    if (!splitActive) return [];
+    return ALL_ELEMENTS.filter((el) => {
+      if (!el.active_phases.includes(splitRightPhase)) return false;
+      if (hideSpeculative && EVIDENCE_META[el.evidence_level].isSpeculative) return false;
+      return true;
+    });
+  }, [splitActive, splitRightPhase, hideSpeculative]);
+
+  const handleImportDemFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as RealDemGrid;
+        if (parsed.grid_width && parsed.elevations_m?.length) {
+          setRealDemGrid(parsed);
+          setRealDemLoaded(true);
+          setDemVersion((v) => v + 1);
+        }
+      } catch (e) {
+        console.error('Error al importar MDT JSON:', e);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleImportCadGeoJson = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const gj = JSON.parse(String(reader.result));
+        const feats: ImportedCadFeature[] = [];
+        for (const f of gj.features ?? []) {
+          const g = f.geometry;
+          if (!g) continue;
+          if (g.type === 'Polygon') {
+            feats.push({ id: f.properties?.id ?? `cad-${feats.length}`, rings: g.coordinates });
+          } else if (g.type === 'LineString') {
+            feats.push({ id: f.properties?.id ?? `cad-${feats.length}`, rings: [g.coordinates] });
+          } else if (g.type === 'MultiPolygon') {
+            for (const poly of g.coordinates) {
+              feats.push({ id: f.properties?.id ?? `cad-${feats.length}`, rings: poly });
+            }
+          }
+        }
+        setCadFeatures(feats);
+      } catch (e) {
+        console.error('Error al importar GeoJSON CAD:', e);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleImportPhotogrammetry = (file: File) => {
+    const url = URL.createObjectURL(file);
+    setPhotogrammetry((prev) => ({
+      ...prev,
+      url,
+      filename: file.name,
+      visible: true,
+    }));
+  };
 
   // Búsqueda unificada: estructuras de la fortaleza + hitos de la ciudad actual de Alcalá de Henares
   const searchResults = useMemo(() => {
@@ -706,15 +790,43 @@ export function App() {
         >
           <Crosshair size={12} /> {t.siege1118}
         </button>
+        <button
+          className={`btn ${splitActive ? 'active' : ''}`}
+          style={{ padding: '3px 8px', borderRadius: 999 }}
+          onClick={() => setSplitActive((v) => !v)}
+          title="Comparador visual Split-Screen (cortinilla antes/después entre dos fases históricas)"
+        >
+          <Columns size={12} /> Comparar
+        </button>
       </div>
+
+      {/* Cortinilla del Comparador Visual Split-Screen (Issue #5) */}
+      <SplitScreenOverlay
+        active={splitActive}
+        splitPercent={splitPercent}
+        leftPhase={phase}
+        rightPhase={splitRightPhase}
+        phases={PHASES}
+        onSplitChange={setSplitPercent}
+        onLeftPhaseChange={setPhase}
+        onRightPhaseChange={setSplitRightPhase}
+        onClose={() => setSplitActive(false)}
+      />
 
       {/* Escena 3D a pantalla completa */}
       <div className="qalat-canvas-wrap">
         <Scene3D
           ref={sceneRef}
           elements={visibleElements}
+          splitRightElements={splitRightElements}
           allTowers={allTowers}
           phase={phase}
+          splitActive={splitActive}
+          splitPercent={splitPercent}
+          splitRightPhase={splitRightPhase}
+          demVersion={demVersion}
+          photogrammetry={photogrammetry}
+          cadFeatures={cadFeatures}
           cameraMode={cameraMode}
           vizMode={vizMode}
           colorblindPalette={colorblindPalette}
@@ -1073,6 +1185,14 @@ export function App() {
           onClipX={setClipX}
           graphicsQuality={graphicsQuality}
           onGraphicsQuality={setGraphicsQuality}
+          realDemLoaded={realDemLoaded}
+          onImportDemFile={handleImportDemFile}
+          cadCount={cadFeatures.length}
+          onImportCadGeoJson={handleImportCadGeoJson}
+          photogrammetryName={photogrammetry.filename}
+          photogrammetryOpacity={photogrammetry.opacity}
+          onImportPhotogrammetry={handleImportPhotogrammetry}
+          onPhotogrammetryOpacity={(v) => setPhotogrammetry((p) => ({ ...p, opacity: v }))}
           onExportGLB={() => sceneRef.current?.exportGLB(`qalat_alcala_la_vieja_${phase}.glb`)}
           onCapturePostcard={handleCapturePostcard}
           onExportJSON={() =>

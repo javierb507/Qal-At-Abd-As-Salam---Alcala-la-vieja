@@ -1,4 +1,49 @@
-import { TerrainMode } from '../types/qalat';
+import { SITE_ORIGIN_UTM, TerrainMode } from '../types/qalat';
+
+export interface RealDemGrid {
+  source: string;
+  grid_width: number;
+  grid_height: number;
+  bounds_utm30n: { min_x: number; max_x: number; min_y: number; max_y: number };
+  elevations_m: number[];
+}
+
+let activeRealDem: RealDemGrid | null = null;
+
+export function setRealDemGrid(dem: RealDemGrid | null) {
+  activeRealDem = dem;
+}
+
+export function getActiveRealDem(): RealDemGrid | null {
+  return activeRealDem;
+}
+
+function sampleRealDem(localX: number, localZ: number): number | null {
+  if (!activeRealDem) return null;
+  const utmX = SITE_ORIGIN_UTM.x + localX;
+  const utmY = SITE_ORIGIN_UTM.y - localZ;
+  const { min_x, max_x, min_y, max_y } = activeRealDem.bounds_utm30n;
+  if (utmX < min_x || utmX > max_x || utmY < min_y || utmY > max_y) return null;
+
+  const u = (utmX - min_x) / (max_x - min_x);
+  const v = (max_y - utmY) / (max_y - min_y); // Row 0 is north (max_y)
+  const gx = u * (activeRealDem.grid_width - 1);
+  const gy = v * (activeRealDem.grid_height - 1);
+  const x0 = Math.floor(gx);
+  const y0 = Math.floor(gy);
+  const x1 = Math.min(activeRealDem.grid_width - 1, x0 + 1);
+  const y1 = Math.min(activeRealDem.grid_height - 1, y0 + 1);
+  const fx = gx - x0;
+  const fy = gy - y0;
+
+  const at = (cx: number, cy: number) => activeRealDem!.elevations_m[cy * activeRealDem!.grid_width + cx];
+  const e00 = at(x0, y0);
+  const e10 = at(x1, y0);
+  const e01 = at(x0, y1);
+  const e11 = at(x1, y1);
+  const elev = (e00 * (1 - fx) + e10 * fx) * (1 - fy) + (e01 * (1 - fx) + e11 * fx) * fy;
+  return elev - SITE_ORIGIN_UTM.z;
+}
 
 /**
  * Deterministic geomorphological elevation model anchored to real IGN MTN50 / PNOA control points
@@ -23,6 +68,22 @@ function gaussian(dx: number, dz: number, rx: number, rz: number): number {
 }
 
 export function getTerrainHeight(x: number, z: number, mode: TerrainMode = 'present'): number {
+  const realSample = sampleRealDem(x, z);
+  if (realSample !== null) {
+    // Keep differential hypothetical medieval ditch cut over real IGN LiDAR terrain
+    if (mode === 'medieval_hypothetical') {
+      const dxDitch = x + 38;
+      const dzDitch = z - 62;
+      const rotX = dxDitch * Math.cos(0.38) - dzDitch * Math.sin(0.38);
+      const rotZ = dxDitch * Math.sin(0.38) + dzDitch * Math.cos(0.38);
+      if (Math.abs(rotX) < 30 && Math.abs(rotZ) < 6) {
+        const ditchProfile = Math.exp(-Math.pow(rotZ / 3.2, 2)) * (1 - Math.pow(rotX / 30, 4));
+        return realSample - 2.4 * ditchProfile;
+      }
+    }
+    return realSample;
+  }
+
   // Base surrounding plain (~612 m = -32 m local)
   let h = -32.0;
 

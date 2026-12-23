@@ -78,6 +78,14 @@ interface ControlPanelProps {
   onClipX: (v: number) => void;
   graphicsQuality: 'high' | 'lite';
   onGraphicsQuality: (q: 'high' | 'lite') => void;
+  realDemLoaded: boolean;
+  onImportDemFile: (file: File) => void;
+  cadCount: number;
+  onImportCadGeoJson: (file: File) => void;
+  photogrammetryName: string;
+  photogrammetryOpacity: number;
+  onImportPhotogrammetry: (file: File) => void;
+  onPhotogrammetryOpacity: (v: number) => void;
   onExportGLB: () => void;
   onExportJSON: () => void;
   onExportGeoJSON: () => void;
@@ -551,6 +559,53 @@ export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
               Ligera (Máx. FPS)
             </button>
           </div>
+        </div>
+
+        {/* 1, 2, 3. Ingesta de Datos Científicos Reales: MDT IGN, CAD GeoJSON y Fotogrametría GLB */}
+        <div className="section-card">
+          <div className="section-title">
+            <Layers size={13} /> Ingesta Científica (MDT / CAD / GLB)
+          </div>
+          <label className="btn" style={{ justifyContent: 'center' }}>
+            <span>{p.realDemLoaded ? 'MDT IGN Cargado ✓ (Cambiar)' : 'Cargar MDT IGN (.json)'}</span>
+            <input
+              type="file"
+              accept=".json"
+              style={{ display: 'none' }}
+              onChange={(e) => e.target.files?.[0] && p.onImportDemFile(e.target.files[0])}
+            />
+          </label>
+          <label className="btn" style={{ justifyContent: 'center' }}>
+            <span>{p.cadCount > 0 ? `CAD GeoJSON (${p.cadCount} pol.) ✓` : 'Cargar Planimetría CAD (.geojson)'}</span>
+            <input
+              type="file"
+              accept=".geojson,.json"
+              style={{ display: 'none' }}
+              onChange={(e) => e.target.files?.[0] && p.onImportCadGeoJson(e.target.files[0])}
+            />
+          </label>
+          <label className="btn" style={{ justifyContent: 'center' }}>
+            <span>{p.photogrammetryName ? `GLB: ${p.photogrammetryName}` : 'Cargar Fotogrametría E1 (.glb)'}</span>
+            <input
+              type="file"
+              accept=".glb,.gltf"
+              style={{ display: 'none' }}
+              onChange={(e) => e.target.files?.[0] && p.onImportPhotogrammetry(e.target.files[0])}
+            />
+          </label>
+          {p.photogrammetryName && (
+            <div className="slider-row">
+              <label><span>Opacidad Fotogrametría</span><span>{Math.round(p.photogrammetryOpacity * 100)}%</span></label>
+              <input
+                type="range"
+                min={0.1}
+                max={1}
+                step={0.05}
+                value={p.photogrammetryOpacity}
+                onChange={(e) => p.onPhotogrammetryOpacity(parseFloat(e.target.value))}
+              />
+            </div>
+          )}
         </div>
 
         {/* 15. Exportación de modelos, datos y Postal PNG */}

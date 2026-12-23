@@ -770,3 +770,35 @@ body,
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   z-index: 19;
 }
+
+/* Adaptación móvil PWA (Issue #10) */
+@media (max-width: 768px) {
+  .transparency-banner,
+  .utm-telemetry {
+    display: none;
+  }
+  .gmaps-search-box {
+    width: 170px;
+  }
+  .quick-atmosphere-pill {
+    top: 54px;
+    max-width: 96vw;
+    overflow-x: auto;
+  }
+  .panel-left,
+  .panel-right {
+    width: calc(100vw - 24px);
+    max-height: 50vh;
+    top: auto;
+    bottom: 138px;
+  }
+  .gmaps-layers-pill {
+    left: 8px !important;
+    right: 60px;
+    overflow-x: auto;
+    bottom: 92px;
+  }
+  .timeline-phases {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

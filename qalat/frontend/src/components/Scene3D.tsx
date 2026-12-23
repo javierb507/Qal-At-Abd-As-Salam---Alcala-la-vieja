@@ -21,6 +21,8 @@ import { CameraCommand, CameraFocusTarget, CameraRig, CameraTelemetry } from './
 import { MeasurementTool } from './MeasurementTool';
 import { VisitRoute3D } from './VisitRoute3D';
 import { Siege1118Overlay, ViewshedOrigin } from './Siege1118Overlay';
+import { PhotogrammetryConfig, PhotogrammetryOverlay } from './PhotogrammetryOverlay';
+import { CadPlanOverlay, ImportedCadFeature } from './CadPlanOverlay';
 import { CityLandmark, GeoLocationState } from '../utils/geo';
 import { AUDIO_TOUR_STOPS } from '../data/audioTour';
 import { VisitRoute } from '../data/visitRoutes';
@@ -32,8 +34,15 @@ export interface Scene3DHandle {
 
 interface Scene3DProps {
   elements: ArchitecturalElement[];
+  splitRightElements: ArchitecturalElement[];
   allTowers: ArchitecturalElement[];
   phase: PhaseId;
+  splitActive: boolean;
+  splitPercent: number;
+  splitRightPhase: PhaseId;
+  demVersion: number;
+  photogrammetry: PhotogrammetryConfig;
+  cadFeatures: ImportedCadFeature[];
   cameraMode: CameraMode;
   vizMode: VisualizationMode;
   colorblindPalette: boolean;
@@ -261,6 +270,22 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
     ];
   }, [props.clippingEnabled, props.clipY, props.clipZ, props.clipX]);
 
+  const splitWorldX = ((props.splitPercent - 50) / 50) * 85;
+  const leftSplitPlanes = useMemo(
+    () =>
+      props.splitActive
+        ? [...clippingPlanes, new THREE.Plane(new THREE.Vector3(-1, 0, 0), splitWorldX)]
+        : clippingPlanes,
+    [props.splitActive, clippingPlanes, splitWorldX]
+  );
+  const rightSplitPlanes = useMemo(
+    () =>
+      props.splitActive
+        ? [...clippingPlanes, new THREE.Plane(new THREE.Vector3(1, 0, 0), -splitWorldX)]
+        : [],
+    [props.splitActive, clippingPlanes, splitWorldX]
+  );
+
   return (
     <Canvas
       shadows={props.graphicsQuality === 'high' ? 'percentage' : false}
@@ -353,6 +378,7 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
       <group ref={exportGroupRef} name={`QALAT_AlcalaLaVieja_${props.phase}`}>
         <TerrainMesh
           terrainMode={props.terrainMode}
+          demVersion={props.demVersion}
           mapStyle={props.mapStyle}
           opacity={props.terrainOpacity}
           showContours={props.showContours}
@@ -373,9 +399,12 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
           />
         )}
 
+        <CadPlanOverlay features={props.cadFeatures} terrainMode={props.terrainMode} />
+        <PhotogrammetryOverlay config={props.photogrammetry} />
+
         {props.elements.map((el) => (
           <FortressElement
-            key={el.id}
+            key={`L-${el.id}`}
             element={el}
             phase={props.phase}
             vizMode={props.vizMode}
@@ -384,7 +413,7 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
             showRuinsOverlay={props.showRuinsOverlay}
             cisternCutaway={props.cisternCutaway}
             cisternWaterLevelM={props.cisternWaterLevelM}
-            clippingPlanes={clippingPlanes}
+            clippingPlanes={leftSplitPlanes}
             terrainMode={props.terrainMode}
             params={props.params}
             measureActive={props.measureActive}
@@ -392,6 +421,28 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
             onMeasureClick={props.onMeasureClick}
           />
         ))}
+
+        {/* Mitad derecha del Comparador Split-Screen (Issue #5) */}
+        {props.splitActive &&
+          props.splitRightElements.map((el) => (
+            <FortressElement
+              key={`R-${el.id}`}
+              element={el}
+              phase={props.splitRightPhase}
+              vizMode={props.vizMode}
+              colorblindPalette={props.colorblindPalette}
+              selected={props.selectedId === el.id}
+              showRuinsOverlay={false}
+              cisternCutaway={props.cisternCutaway}
+              cisternWaterLevelM={props.cisternWaterLevelM}
+              clippingPlanes={rightSplitPlanes}
+              terrainMode={props.terrainMode}
+              params={props.params}
+              measureActive={props.measureActive}
+              onSelect={props.onSelectElement}
+              onMeasureClick={props.onMeasureClick}
+            />
+          ))}
       </group>
 
       <RegionalCityContext

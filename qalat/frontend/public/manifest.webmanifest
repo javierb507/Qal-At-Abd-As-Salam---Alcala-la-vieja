@@ -1,0 +1,18 @@
+{
+  "name": "QALAT — Arqueología Virtual de Alcalá la Vieja",
+  "short_name": "QALAT 3D",
+  "description": "Reconstrucción 3D interactiva de Qal'at 'Abd al-Salam (Alcalá la Vieja, Alcalá de Henares) con evidencias E1-E5, audioguía neuronal y GPS.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1017",
+  "theme_color": "#d97706",
+  "lang": "es-ES",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

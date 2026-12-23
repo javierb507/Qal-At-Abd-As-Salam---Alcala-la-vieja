@@ -8,6 +8,7 @@ import { loadGeoreferencedMapTexture, MapStyle } from '../utils/mapTiles';
 
 interface TerrainMeshProps {
   terrainMode: TerrainMode;
+  demVersion: number;
   mapStyle: MapStyle;
   opacity: number;
   showContours: boolean;
@@ -306,6 +307,7 @@ const ApproachRoadMesh: React.FC<{ terrainMode: TerrainMode }> = ({ terrainMode 
 
 export const TerrainMesh: React.FC<TerrainMeshProps> = ({
   terrainMode,
+  demVersion,
   mapStyle,
   opacity,
   showContours,
@@ -373,7 +375,7 @@ export const TerrainMesh: React.FC<TerrainMeshProps> = ({
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
     return geo;
-  }, [terrainMode, cisternCutaway]);
+  }, [terrainMode, cisternCutaway, demVersion]);
 
   const effectiveOpacity = cisternCutaway ? Math.min(opacity, 0.72) : opacity;
   const useSatelliteMap = mapTexture !== null && mapStyle !== 'geomorph';
