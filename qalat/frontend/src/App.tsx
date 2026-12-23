@@ -5,12 +5,15 @@ import {
   Building2,
   Camera,
   Check,
+  CloudFog,
   Compass,
+  Crosshair,
   Headphones,
   Landmark,
   Layers,
   LocateFixed,
   Minus,
+  Moon,
   Navigation,
   PanelLeftClose,
   PanelLeftOpen,
@@ -21,6 +24,8 @@ import {
   Route,
   Search,
   Share2,
+  Sun,
+  Sunrise,
   X,
 } from 'lucide-react';
 import elementsData from '../../data/evidence/elements.json';
@@ -614,6 +619,51 @@ export function App() {
           </button>
         </div>
       </header>
+
+      {/* Barra rápida flotante visible siempre: Día / Atardecer / Noche (estrellas y antorchas) / Niebla / Asedio 1118 */}
+      <div className="quick-atmosphere-pill">
+        <button
+          className={`btn ${solarHour >= 8 && solarHour < 18 ? 'active' : ''}`}
+          style={{ padding: '3px 8px', borderRadius: 999 }}
+          onClick={() => setSolarHour(12.5)}
+          title="Luz diurna (12:30)"
+        >
+          <Sun size={12} /> Día
+        </button>
+        <button
+          className={`btn ${solarHour >= 18 && solarHour <= 20 ? 'active' : ''}`}
+          style={{ padding: '3px 8px', borderRadius: 999 }}
+          onClick={() => setSolarHour(19.0)}
+          title="Atardecer dorado con antorchas (19:00)"
+        >
+          <Sunrise size={12} /> Atardecer
+        </button>
+        <button
+          className={`btn ${solarHour < 6.2 || solarHour > 20 ? 'active' : ''}`}
+          style={{ padding: '3px 8px', borderRadius: 999 }}
+          onClick={() => setSolarHour(22.5)}
+          title="Noche estrellada con antorchas medievales (22:30)"
+        >
+          <Moon size={12} /> Noche
+        </button>
+        <button
+          className={`btn ${valleyMist ? 'active' : ''}`}
+          style={{ padding: '3px 8px', borderRadius: 999 }}
+          onClick={() => setValleyMist((v) => !v)}
+          title="Activar/desactivar neblina en el valle del Henares"
+        >
+          <CloudFog size={12} /> Niebla
+        </button>
+        <div style={{ width: 1, height: 16, background: 'rgba(148,163,184,0.3)' }} />
+        <button
+          className={`btn ${showSiege1118 ? 'active' : ''}`}
+          style={{ padding: '3px 8px', borderRadius: 999 }}
+          onClick={() => setShowSiege1118((v) => !v)}
+          title="Activar/desactivar Cuenca Visual y Asedio de 1118 (Cerro Malvecino)"
+        >
+          <Crosshair size={12} /> Asedio 1118
+        </button>
+      </div>
 
       {/* Escena 3D a pantalla completa */}
       <div className="qalat-canvas-wrap">
