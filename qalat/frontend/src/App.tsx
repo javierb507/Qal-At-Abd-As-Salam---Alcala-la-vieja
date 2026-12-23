@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import {
   AlertTriangle,
   Building2,
+  Camera,
+  Check,
   Compass,
   Headphones,
   Landmark,
@@ -18,6 +20,7 @@ import {
   Plus,
   Route,
   Search,
+  Share2,
   X,
 } from 'lucide-react';
 import elementsData from '../../data/evidence/elements.json';
@@ -53,6 +56,8 @@ import { InspectorPanel } from './components/InspectorPanel';
 import { TimelineBar } from './components/TimelineBar';
 import { AudioGuidePanel } from './components/AudioGuidePanel';
 import { RoutesPanel } from './components/RoutesPanel';
+import { ElevationProfileCard } from './components/ElevationProfileCard';
+import { ViewshedOrigin } from './components/Siege1118Overlay';
 import { CameraCommand, CameraFocusTarget, CameraTelemetry } from './components/CameraRig';
 import { AUDIO_TOUR_STOPS, TourStop } from './data/audioTour';
 import { VISIT_ROUTES, VisitRoute, RouteWaypoint } from './data/visitRoutes';
@@ -61,21 +66,47 @@ const ALL_ELEMENTS = elementsData as unknown as ArchitecturalElement[];
 const PHASES = phasesData.phases as unknown as HistoricalPhase[];
 const SOURCES = bibliographyData.sources as unknown as BibliographicSource[];
 
-const MAP_STYLE_OPTIONS: { id: MapStyle; label: string }[] = [
-  { id: 'satellite', label: 'Satélite' },
-  { id: 'hybrid', label: 'Híbrido' },
-  { id: 'topo', label: 'Mapa' },
-  { id: 'geomorph', label: 'Relieve' },
+const MAP_STYLE_OPTIONS: { id: MapStyle; label: string; title?: string }[] = [
+  { id: 'satellite', label: 'Satélite', title: 'Ortofoto satelital global' },
+  { id: 'pnoa', label: 'PNOA IGN', title: 'Ortofoto oficial IGN PNOA Máxima Actualidad' },
+  { id: 'vuelo_1956', label: '1956', title: 'Ortofoto histórica Vuelo Americano 1956–1957 (IGN)' },
+  { id: 'ign_mtn', label: 'MTN IGN', title: 'Mapa Topográfico Nacional Raster (IGN)' },
+  { id: 'hybrid', label: 'Híbrido', title: 'Satélite + toponimia' },
+  { id: 'geomorph', label: 'Relieve', title: 'Sombreado geomorfológico arqueológico' },
 ];
+
+function readInitialUrlParams() {
+  if (typeof window === 'undefined') return {};
+  const sp = new URLSearchParams(window.location.search);
+  const validPhases: PhaseId[] = ['850_hyp', '980', '1100', '1120', '1300', '1400', 'present'];
+  const validMaps: MapStyle[] = ['satellite', 'pnoa', 'vuelo_1956', 'ign_mtn', 'hybrid', 'topo', 'geomorph'];
+  const p = sp.get('phase') as PhaseId | null;
+  const m = sp.get('map') as MapStyle | null;
+  const v = sp.get('viz') as VisualizationMode | null;
+  const h = sp.get('hour');
+  return {
+    phase: p && validPhases.includes(p) ? p : undefined,
+    mapStyle: m && validMaps.includes(m) ? m : undefined,
+    vizMode: v === 'material' || v === 'evidence' ? v : undefined,
+    selectedId: sp.get('el') || undefined,
+    solarHour: h && Number.isFinite(parseFloat(h)) ? Math.max(0, Math.min(23.75, parseFloat(h))) : undefined,
+    showSiege1118: sp.get('siege') === '1',
+  };
+}
 
 export function App() {
   const sceneRef = useRef<Scene3DHandle | null>(null);
+  const initialUrl = useMemo(() => readInitialUrlParams(), []);
 
-  const [phase, setPhase] = useState<PhaseId>('980');
+  const [phase, setPhase] = useState<PhaseId>(initialUrl.phase ?? '980');
   const [cameraMode, setCameraMode] = useState<CameraMode>('orbit');
-  const [vizMode, setVizMode] = useState<VisualizationMode>('material');
-  const [mapStyle, setMapStyle] = useState<MapStyle>('satellite');
+  const [vizMode, setVizMode] = useState<VisualizationMode>(initialUrl.vizMode ?? 'material');
+  const [mapStyle, setMapStyle] = useState<MapStyle>(initialUrl.mapStyle ?? 'satellite');
   const [showModernCity, setShowModernCity] = useState(true);
+  const [showSiege1118, setShowSiege1118] = useState(Boolean(initialUrl.showSiege1118));
+  const [viewshedOrigin, setViewshedOrigin] = useState<ViewshedOrigin>('malvecino');
+  const [valleyMist, setValleyMist] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [hideSpeculative, setHideSpeculative] = useState(false);
   const [showRuinsOverlay, setShowRuinsOverlay] = useState(false);
   const [showFootprint, setShowFootprint] = useState(true);
@@ -84,7 +115,7 @@ export function App() {
   const [terrainOpacity, setTerrainOpacity] = useState(1.0);
   const [showContours, setShowContours] = useState(false);
   const [showLandmarks, setShowLandmarks] = useState(true);
-  const [solarHour, setSolarHour] = useState(11.0);
+  const [solarHour, setSolarHour] = useState(initialUrl.solarHour ?? 11.0);
   const [solarSeason, setSolarSeason] = useState<'summer' | 'equinox' | 'winter'>('equinox');
   const [hypothesis, setHypothesis] = useState<HypothesisPreset>('caliphal_standard');
   const [params, setParams] = useState<ReconstructionParams>({
@@ -116,7 +147,7 @@ export function App() {
   const [activeVisitRoute, setActiveVisitRoute] = useState<VisitRoute | null>(null);
   const [animateRouteWalker, setAnimateRouteWalker] = useState(true);
 
-  const [selectedId, setSelectedId] = useState<string | null>('T5');
+  const [selectedId, setSelectedId] = useState<string | null>(initialUrl.selectedId ?? 'T5');
   const [measureActive, setMeasureActive] = useState(false);
   const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);
   const [focusTarget, setFocusTarget] = useState<CameraFocusTarget | null>(null);
@@ -391,8 +422,38 @@ export function App() {
       setSelectedId('ALBARRANA-01');
       setRightOpen(true);
     } else if (preset === 'malvecino') {
+      setShowSiege1118(true);
+      setViewshedOrigin('malvecino');
       setFocusTarget({ position: [-300, 92, 145], target: [-20, 4, 25], nonce });
     }
+  };
+
+  const handleShareDeepLink = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('phase', phase);
+    url.searchParams.set('map', mapStyle);
+    url.searchParams.set('viz', vizMode);
+    url.searchParams.set('hour', solarHour.toFixed(2));
+    if (selectedId) url.searchParams.set('el', selectedId);
+    if (showSiege1118) url.searchParams.set('siege', '1');
+    else url.searchParams.delete('siege');
+
+    window.history.replaceState({}, '', url.toString());
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url.toString()).catch(() => {});
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2200);
+  };
+
+  const handleCapturePostcard = () => {
+    const ph = PHASES.find((p) => p.id === phase);
+    const utmNow = localToUtm(telemetry.x, telemetry.y, telemetry.z);
+    sceneRef.current?.capturePostcard(
+      ph?.label ?? phase,
+      `ETRS89/UTM 30N · X:${utmNow.utmX.toFixed(0)} Y:${utmNow.utmY.toFixed(0)} · Z:${utmNow.elevation.toFixed(0)}m`,
+      `qalat_postal_${phase}.png`
+    );
   };
 
   const handleCisternCutaway = (active: boolean) => {
@@ -520,11 +581,28 @@ export function App() {
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, pointerEvents: 'auto' }}>
           <div className="utm-telemetry" title="Coordenadas WGS84 y ETRS89 / UTM Huso 30N (EPSG:25830)">
             <Landmark size={11} color="#f59e0b" style={{ verticalAlign: 'middle', marginRight: 5 }} />
             {camLatLon.lat.toFixed(4)}° N, {Math.abs(camLatLon.lon).toFixed(4)}° O · UTM X:{utm.utmX.toFixed(0)} Y:{utm.utmY.toFixed(0)}
           </div>
+          <button
+            className={`btn ${copiedLink ? 'active' : ''}`}
+            style={{ height: 34, padding: '0 9px' }}
+            onClick={handleShareDeepLink}
+            title="Copiar enlace profundo con la fase, mapa y estructura actual"
+          >
+            {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
+            <span>{copiedLink ? 'Copiado' : 'Compartir'}</span>
+          </button>
+          <button
+            className="btn"
+            style={{ height: 34, padding: '0 9px' }}
+            onClick={handleCapturePostcard}
+            title="Descargar Postal 3D en PNG con pie científico y coordenadas EPSG:25830"
+          >
+            <Camera size={14} />
+          </button>
           <button
             className="btn"
             style={{ height: 34, padding: '0 10px' }}
@@ -556,6 +634,9 @@ export function App() {
           showContours={showContours}
           showLandmarks={showLandmarks}
           showModernCity={showModernCity}
+          showSiege1118={showSiege1118}
+          viewshedOrigin={viewshedOrigin}
+          valleyMist={valleyMist}
           audioGuideOpen={audioGuideOpen}
           activeTourStopIndex={activeTourStopIndex}
           activeVisitRoute={activeVisitRoute}
@@ -666,6 +747,14 @@ export function App() {
         }}
       />
 
+      {/* Perfil topográfico interactivo al medir 2 puntos (Issue #16) */}
+      <ElevationProfileCard
+        points={measurePoints}
+        terrainMode={terrainMode}
+        leftPanelOpen={leftOpen}
+        onClose={() => setMeasurePoints([])}
+      />
+
       {/* Selector de capas de mapa + Contexto Ciudad Actual + Rutas + Audioguía (abajo izquierda) */}
       <div className="gmaps-layers-pill" style={{ left: leftOpen ? 312 : 14 }}>
         <Layers size={14} color="#f59e0b" style={{ marginLeft: 4 }} />
@@ -673,7 +762,8 @@ export function App() {
           <button
             key={opt.id}
             className={`btn ${mapStyle === opt.id ? 'active' : ''}`}
-            style={{ padding: '4px 8px' }}
+            style={{ padding: '4px 7px' }}
+            title={opt.title}
             onClick={() => setMapStyle(opt.id)}
           >
             {opt.label}
@@ -825,7 +915,14 @@ export function App() {
           onSolarHour={setSolarHour}
           solarSeason={solarSeason}
           onSolarSeason={setSolarSeason}
+          valleyMist={valleyMist}
+          onValleyMist={setValleyMist}
+          showSiege1118={showSiege1118}
+          onShowSiege1118={setShowSiege1118}
+          viewshedOrigin={viewshedOrigin}
+          onViewshedOrigin={setViewshedOrigin}
           onExportGLB={() => sceneRef.current?.exportGLB(`qalat_alcala_la_vieja_${phase}.glb`)}
+          onCapturePostcard={handleCapturePostcard}
           onExportJSON={() =>
             downloadBlob(JSON.stringify(ALL_ELEMENTS, null, 2), 'qalat_evidencias.json', 'application/json')
           }

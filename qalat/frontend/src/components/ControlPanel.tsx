@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Camera,
   Compass,
+  Crosshair,
   Download,
   Eye,
   GitCompare,
@@ -12,6 +13,7 @@ import {
   Sliders,
   Sun,
 } from 'lucide-react';
+import { ViewshedOrigin } from './Siege1118Overlay';
 import {
   CameraMode,
   EVIDENCE_META,
@@ -57,9 +59,16 @@ interface ControlPanelProps {
   onSolarHour: (h: number) => void;
   solarSeason: 'summer' | 'equinox' | 'winter';
   onSolarSeason: (s: 'summer' | 'equinox' | 'winter') => void;
+  valleyMist: boolean;
+  onValleyMist: (v: boolean) => void;
+  showSiege1118: boolean;
+  onShowSiege1118: (v: boolean) => void;
+  viewshedOrigin: ViewshedOrigin;
+  onViewshedOrigin: (o: ViewshedOrigin) => void;
   onExportGLB: () => void;
   onExportJSON: () => void;
   onExportGeoJSON: () => void;
+  onCapturePostcard: () => void;
 }
 
 const LEVELS: EvidenceLevel[] = ['E1', 'E2', 'E3', 'E4', 'E5'];
@@ -377,27 +386,34 @@ export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
           </label>
         </div>
 
-        {/* 14. Simulación de luz solar */}
+        {/* 14. Simulación Solar 24h, Noche y Neblina (Issue #14) */}
         <div className="section-card">
           <div className="section-title">
-            <Sun size={13} /> Simulación Solar (40,48° N)
+            <Sun size={13} /> Ciclo Día/Noche 24h (40,48° N)
           </div>
           <div className="slider-row">
             <label>
               <span>Hora solar</span>
               <span>
-                {String(Math.floor(p.solarHour)).padStart(2, '0')}:
+                {String(Math.floor(p.solarHour) % 24).padStart(2, '0')}:
                 {String(Math.round((p.solarHour % 1) * 60)).padStart(2, '0')}
+                {p.solarHour < 6.2 || p.solarHour > 20 ? ' · Noche' : ''}
               </span>
             </label>
             <input
               type="range"
-              min={6.5}
-              max={19.5}
+              min={0}
+              max={23.75}
               step={0.25}
               value={p.solarHour}
               onChange={(e) => p.onSolarHour(parseFloat(e.target.value))}
             />
+          </div>
+          <div className="btn-row">
+            <button className="btn" onClick={() => p.onSolarHour(7.2)}>Amanecer</button>
+            <button className="btn" onClick={() => p.onSolarHour(13.0)}>Mediodía</button>
+            <button className="btn" onClick={() => p.onSolarHour(19.0)}>Atardecer</button>
+            <button className="btn" onClick={() => p.onSolarHour(22.5)}>Noche</button>
           </div>
           <div className="btn-row">
             {(['summer', 'equinox', 'winter'] as const).map((s) => (
@@ -410,9 +426,57 @@ export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
               </button>
             ))}
           </div>
+          <label className="toggle-row">
+            <span>Neblina en valle del Henares</span>
+            <input
+              type="checkbox"
+              checked={p.valleyMist}
+              onChange={(e) => p.onValleyMist(e.target.checked)}
+            />
+          </label>
         </div>
 
-        {/* 15. Exportación de modelos y datos */}
+        {/* 4. Simulación del Asedio de 1118 y Cuencas Visuales (Issue #4) */}
+        <div className="section-card">
+          <div className="section-title">
+            <Crosshair size={13} /> Asedio de 1118 y Cuenca Visual
+          </div>
+          <button
+            className={`btn ${p.showSiege1118 ? 'active' : ''}`}
+            onClick={() => p.onShowSiege1118(!p.showSiege1118)}
+          >
+            {p.showSiege1118 ? 'Ocultar Cuenca Visual 1118' : 'Activar Cuenca Visual 1118'}
+          </button>
+          {p.showSiege1118 && (
+            <>
+              <div className="btn-row">
+                <button
+                  className={`btn ${p.viewshedOrigin === 'malvecino' ? 'active' : ''}`}
+                  onClick={() => p.onViewshedOrigin('malvecino')}
+                >
+                  Malvecino (695 m)
+                </button>
+                <button
+                  className={`btn ${p.viewshedOrigin === 'fortress_t5' ? 'active' : ''}`}
+                  onClick={() => p.onViewshedOrigin('fortress_t5')}
+                >
+                  Torre 5 (654 m)
+                </button>
+                <button
+                  className={`btn ${p.viewshedOrigin === 'ecce_homo' ? 'active' : ''}`}
+                  onClick={() => p.onViewshedOrigin('ecce_homo')}
+                >
+                  Ecce Homo (835 m)
+                </button>
+              </div>
+              <div style={{ fontSize: 10, color: '#94a3b8' }}>
+                Verde = zona visible · Rojo = ángulo muerto topográfico (Ramírez Galán &amp; Montalvo, 2022).
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* 15. Exportación de modelos, datos y Postal PNG */}
         <div className="section-card">
           <div className="section-title">
             <Download size={13} /> Exportación de Modelo y Datos
@@ -420,6 +484,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
           <div className="btn-row">
             <button className="btn" onClick={p.onExportGLB}>
               <Layers size={11} /> Exportar .GLB
+            </button>
+            <button className="btn" onClick={p.onCapturePostcard}>
+              Postal PNG
             </button>
             <button className="btn" onClick={p.onExportGeoJSON}>
               GeoJSON

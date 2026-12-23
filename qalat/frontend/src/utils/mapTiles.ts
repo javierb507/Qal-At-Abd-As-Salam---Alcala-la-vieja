@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type MapStyle = 'satellite' | 'hybrid' | 'topo' | 'geomorph';
+export type MapStyle = 'satellite' | 'pnoa' | 'vuelo_1956' | 'ign_mtn' | 'hybrid' | 'topo' | 'geomorph';
 
 /**
  * Exact WGS84 geographic center of Alcalá la Vieja (Qal'at 'Abd al-Salam)
@@ -20,18 +20,27 @@ function lat2tile(lat: number, zoom: number): number {
 
 function tileUrl(style: MapStyle, z: number, x: number, y: number): string {
   if (style === 'satellite' || style === 'hybrid') {
-    // Esri World Imagery (high-resolution aerial satellite, CORS-enabled)
     return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
   }
+  if (style === 'pnoa') {
+    // Servicio oficial IGN España — PNOA Máxima Actualidad (WMTS GoogleMapsCompatible)
+    return `https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`;
+  }
+  if (style === 'ign_mtn') {
+    // Servicio oficial IGN España — Mapa Topográfico Nacional Raster (MTN25/MTN50)
+    return `https://www.ign.es/wmts/mapa-raster?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=MTN&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`;
+  }
+  if (style === 'vuelo_1956') {
+    // Servicio oficial IGN España — Ortofoto Histórica Vuelo Americano Serie B (1956-1957)
+    return `https://www.ign.es/wmts/pnoa-historico?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=AMS_1956-1957&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`;
+  }
   if (style === 'topo') {
-    // OpenTopoMap / IGN-like topographic relief tiles
     return `https://a.tile.openstreetmap.org/${z}/${x}/${y}.png`;
   }
   return '';
 }
 
 function overlayLabelsUrl(z: number, x: number, y: number): string {
-  // CartoDB Positron / Esri Reference overlay for hybrid labels & roads
   return `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`;
 }
 
@@ -48,7 +57,7 @@ function loadImageCORS(url: string): Promise<HTMLImageElement | null> {
 /**
  * Builds a high-resolution georeferenced Web Mercator texture covering
  * `terrainSizeMeters × terrainSizeMeters` centered on Alcalá la Vieja (40.4825° N, -3.3372° W).
- * Supports both high-detail inner site tiles (1050 m @ z16) and regional city tiles (6400 m @ z14).
+ * Supports Esri Satellite, IGN PNOA, IGN MTN Raster, and IGN Historical 1956 American Flight.
  */
 export async function loadGeoreferencedMapTexture(
   style: MapStyle,
@@ -68,12 +77,12 @@ export async function loadGeoreferencedMapTexture(
   const minTy = Math.floor(centerTy - halfTiles);
   const maxTy = Math.floor(centerTy + halfTiles);
 
-  const outSize = terrainSizeMeters > 2500 ? 1536 : 1536;
+  const outSize = 1536;
   const canvas = document.createElement('canvas');
   canvas.width = outSize;
   canvas.height = outSize;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#8b7b63';
+  ctx.fillStyle = style === 'vuelo_1956' ? '#8c8578' : '#8b7b63';
   ctx.fillRect(0, 0, outSize, outSize);
 
   const tileSpan = halfTiles * 2;
@@ -88,12 +97,29 @@ export async function loadGeoreferencedMapTexture(
     for (let tx = minTx; tx <= maxTx; tx++) {
       const dx = (tx - startTx) * pxPerTile;
       const dy = (ty - startTy) * pxPerTile;
-      const base = tileUrl(style, zoom, tx, ty);
+      const primaryUrl = tileUrl(style, zoom, tx, ty);
       tasks.push(
-        loadImageCORS(base).then((img) => {
+        loadImageCORS(primaryUrl).then(async (img) => {
           if (img) {
             ctx.drawImage(img, dx, dy, pxPerTile + 1, pxPerTile + 1);
             loadedCount++;
+          } else if (style === 'pnoa' || style === 'vuelo_1956') {
+            // Graceful fallback to Esri imagery if IGN WMTS blocks CORS on a given network
+            const fallback = await loadImageCORS(tileUrl('satellite', zoom, tx, ty));
+            if (fallback) {
+              if (style === 'vuelo_1956') {
+                ctx.filter = 'grayscale(100%) sepia(24%) contrast(1.08)';
+              }
+              ctx.drawImage(fallback, dx, dy, pxPerTile + 1, pxPerTile + 1);
+              ctx.filter = 'none';
+              loadedCount++;
+            }
+          } else if (style === 'ign_mtn') {
+            const fallback = await loadImageCORS(tileUrl('topo', zoom, tx, ty));
+            if (fallback) {
+              ctx.drawImage(fallback, dx, dy, pxPerTile + 1, pxPerTile + 1);
+              loadedCount++;
+            }
           }
         })
       );
@@ -106,7 +132,6 @@ export async function loadGeoreferencedMapTexture(
     return null;
   }
 
-  // If hybrid mode, draw road/place labels on top
   if (style === 'hybrid') {
     const labelTasks: Promise<void>[] = [];
     for (let ty = minTy; ty <= maxTy; ty++) {

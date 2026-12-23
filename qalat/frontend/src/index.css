@@ -734,3 +734,22 @@ body,
   flex-direction: column;
   gap: 7px;
 }
+
+/* Perfil topográfico interactivo (Issue #16) */
+.elevation-profile-card {
+  position: absolute;
+  bottom: 146px;
+  left: 14px;
+  width: 334px;
+  background: rgba(15, 21, 32, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 10px;
+  padding: 9px 11px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: left 0.2s ease;
+}
