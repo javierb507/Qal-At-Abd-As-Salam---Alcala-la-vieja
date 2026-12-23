@@ -1,16 +1,31 @@
 import React, { useState } from 'react';
-import { BookOpen, Download, ExternalLink, FileText, Info, List } from 'lucide-react';
+import {
+  ArrowDown,
+  BookOpen,
+  Download,
+  Edit3,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  Info,
+  List,
+} from 'lucide-react';
 import {
   ArchitecturalElement,
   BibliographicSource,
   CATEGORY_LABELS,
   EVIDENCE_META,
+  EvidenceLevel,
 } from '../types/qalat';
+import { getStratigraphyForElement } from '../data/stratigraphy';
+import { Lang, OKABE_ITO_EVIDENCE_COLORS, UI_STRINGS } from '../utils/i18n';
 
 interface InspectorPanelProps {
   selected: ArchitecturalElement | null;
   allElements: ArchitecturalElement[];
   sources: BibliographicSource[];
+  lang: Lang;
+  colorblindPalette: boolean;
   onSelectElement: (el: ArchitecturalElement) => void;
 }
 
@@ -24,15 +39,70 @@ const PHASE_SHORT_LABELS: Record<string, string> = {
   present: 'Actual',
 };
 
+const LEVELS: EvidenceLevel[] = ['E1', 'E2', 'E3', 'E4', 'E5'];
+
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   selected,
   allElements,
   sources,
+  lang,
+  colorblindPalette,
   onSelectElement,
 }) => {
-  const [tab, setTab] = useState<'inspect' | 'directory' | 'sources'>('inspect');
+  const [tab, setTab] = useState<'inspect' | 'harris' | 'directory' | 'sources'>('inspect');
+  const [editOpen, setEditOpen] = useState(false);
+  const [draftLevel, setDraftLevel] = useState<EvidenceLevel>('E2');
+  const [draftHeight, setDraftHeight] = useState('8.5');
+  const [draftEvidence, setDraftEvidence] = useState('');
+  const [draftNote, setDraftNote] = useState('');
 
+  const t = UI_STRINGS[lang];
   const sourceMap = new Map(sources.map((s) => [s.id, s]));
+
+  const getLevelColor = (lv: EvidenceLevel) =>
+    colorblindPalette ? OKABE_ITO_EVIDENCE_COLORS[lv] : EVIDENCE_META[lv].color;
+
+  const openEditorFor = (el: ArchitecturalElement) => {
+    setDraftLevel(el.evidence_level);
+    setDraftHeight(String(el.dimensions.reconstructed_height_m));
+    setDraftEvidence(el.archaeological_evidence);
+    setDraftNote('');
+    setEditOpen(true);
+  };
+
+  const buildProposalPayload = (el: ArchitecturalElement) => ({
+    target_element_id: el.id,
+    proposed_at: new Date().toISOString(),
+    changes: {
+      evidence_level: draftLevel,
+      reconstructed_height_m: parseFloat(draftHeight) || el.dimensions.reconstructed_height_m,
+      archaeological_evidence: draftEvidence,
+      contributor_note: draftNote,
+    },
+  });
+
+  const downloadProposalJson = (el: ArchitecturalElement) => {
+    const payload = buildProposalPayload(el);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `qalat_propuesta_${el.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const openGitHubProposal = (el: ArchitecturalElement) => {
+    const payload = buildProposalPayload(el);
+    const title = encodeURIComponent(`data(${el.id}): Propuesta de actualización de ficha arqueológica`);
+    const body = encodeURIComponent(
+      `### Propuesta colaborativa para \`${el.id}\` (${el.name})\n\n\`\`\`json\n${JSON.stringify(payload, null, 2)}\n\`\`\`\n`
+    );
+    window.open(
+      `https://github.com/javierb507/Qal-At-Abd-As-Salam---Alcala-la-vieja/issues/new?title=${title}&body=${body}`,
+      '_blank'
+    );
+  };
 
   const exportBibTeX = () => {
     const entries = sources
@@ -79,7 +149,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   body { font-family: Georgia, serif; max-width: 780px; margin: 28px auto; color: #1e293b; line-height: 1.5; }
   h1 { border-bottom: 2px solid #b45309; padding-bottom: 6px; font-size: 20px; }
   .meta { background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 6px; font-size: 13px; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: bold; background: ${EVIDENCE_META[el.evidence_level].color}; color: #0f172a; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: bold; background: ${getLevelColor(el.evidence_level)}; color: #0f172a; }
   h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-top: 18px; }
   @media print { button { display: none; } }
 </style></head><body>
@@ -106,27 +176,42 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     }
   };
 
+  const harrisUnits = selected
+    ? getStratigraphyForElement(selected.id, selected.category, selected.origin_phase)
+    : [];
+
   return (
-    <aside className="panel-right">
+    <aside className="panel-right" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <div className="panel-header">
         <div className="btn-row" style={{ gap: 4 }}>
           <button
             className={`btn ${tab === 'inspect' ? 'active' : ''}`}
+            style={{ padding: '4px 6px' }}
             onClick={() => setTab('inspect')}
           >
-            <Info size={11} /> Evidencia
+            <Info size={11} /> {t.tabEvidence}
+          </button>
+          <button
+            className={`btn ${tab === 'harris' ? 'active' : ''}`}
+            style={{ padding: '4px 6px' }}
+            onClick={() => setTab('harris')}
+            title="Matriz de Harris y lectura estratigráfica de paramentos (Issue #7)"
+          >
+            <GitBranch size={11} /> {t.tabHarris}
           </button>
           <button
             className={`btn ${tab === 'directory' ? 'active' : ''}`}
+            style={{ padding: '4px 6px' }}
             onClick={() => setTab('directory')}
           >
-            <List size={11} /> Estructuras ({allElements.length})
+            <List size={11} /> ({allElements.length})
           </button>
           <button
             className={`btn ${tab === 'sources' ? 'active' : ''}`}
+            style={{ padding: '4px 6px' }}
             onClick={() => setTab('sources')}
           >
-            <BookOpen size={11} /> Fuentes
+            <BookOpen size={11} /> {t.tabSources}
           </button>
         </div>
       </div>
@@ -147,23 +232,98 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               <div className="section-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                   <strong style={{ fontSize: 13, color: '#f8fafc' }}>{selected.name}</strong>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                     <button
                       className="btn"
-                      style={{ padding: '2px 6px', fontSize: 10 }}
+                      style={{ padding: '2px 5px', fontSize: 10 }}
+                      onClick={() => openEditorFor(selected)}
+                      title="Proponer corrección o mejora científica (Issue #12)"
+                    >
+                      <Edit3 size={10} />
+                    </button>
+                    <button
+                      className="btn"
+                      style={{ padding: '2px 5px', fontSize: 10 }}
                       onClick={() => exportElementPdfSheet(selected)}
                       title="Abrir ficha científica lista para guardar en PDF"
                     >
-                      <FileText size={11} /> PDF
+                      <FileText size={10} /> PDF
                     </button>
                     <span
                       className="evidence-badge"
-                      style={{ background: EVIDENCE_META[selected.evidence_level].color }}
+                      style={{ background: getLevelColor(selected.evidence_level) }}
                     >
                       {selected.evidence_level}
                     </span>
                   </div>
                 </div>
+
+                {/* Editor Colaborativo de Fichas Arqueológicas (Issue #12) */}
+                {editOpen && (
+                  <div
+                    style={{
+                      background: 'rgba(15, 23, 42, 0.9)',
+                      border: '1px solid #38bdf8',
+                      borderRadius: 8,
+                      padding: 8,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 6,
+                    }}
+                  >
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#7dd3fc' }}>
+                      {t.proposeEdit} ({selected.id})
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <label style={{ fontSize: 10, color: '#cbd5e1', flex: 1 }}>
+                        Nivel E1–E5
+                        <select
+                          value={draftLevel}
+                          onChange={(e) => setDraftLevel(e.target.value as EvidenceLevel)}
+                          style={{ width: '100%', marginTop: 2, background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', borderRadius: 4, padding: 3 }}
+                        >
+                          {LEVELS.map((l) => (
+                            <option key={l} value={l}>{l}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label style={{ fontSize: 10, color: '#cbd5e1', flex: 1 }}>
+                        Altura rec. (m)
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={draftHeight}
+                          onChange={(e) => setDraftHeight(e.target.value)}
+                          style={{ width: '100%', marginTop: 2, background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', borderRadius: 4, padding: 3 }}
+                        />
+                      </label>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={draftEvidence}
+                      onChange={(e) => setDraftEvidence(e.target.value)}
+                      placeholder="Evidencia arqueológica actualizada..."
+                      style={{ width: '100%', background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', borderRadius: 4, padding: 4, fontSize: 11 }}
+                    />
+                    <input
+                      value={draftNote}
+                      onChange={(e) => setDraftNote(e.target.value)}
+                      placeholder="Referencia / justificación del investigador..."
+                      style={{ width: '100%', background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', borderRadius: 4, padding: 4, fontSize: 11 }}
+                    />
+                    <div className="btn-row">
+                      <button className="btn active" onClick={() => downloadProposalJson(selected)}>
+                        <Download size={10} /> Parche JSON
+                      </button>
+                      <button className="btn" onClick={() => openGitHubProposal(selected)}>
+                        <ExternalLink size={10} /> Enviar a GitHub
+                      </button>
+                      <button className="btn" onClick={() => setEditOpen(false)}>
+                        Cerrar
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {selected.is_placeholder_geometry && (
                   <div
@@ -283,6 +443,48 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           </>
         )}
 
+        {/* Pestaña Matriz de Harris y Estratigrafía de Paramentos (Issue #7) */}
+        {tab === 'harris' && (
+          <div className="section-card">
+            <div className="section-title">
+              <GitBranch size={12} /> Matriz de Harris · {selected?.id ?? 'Sin selección'}
+            </div>
+            <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
+              Secuencia estratigráfica vertical de Unidades Estratigráficas Murarias (UEM) de más reciente (arriba) a más antigua (abajo).
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, marginTop: 4 }}>
+              {harrisUnits.map((u, idx) => (
+                <React.Fragment key={u.ue}>
+                  <div
+                    style={{
+                      width: '100%',
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      border: `1.5px solid ${u.color}`,
+                      borderRadius: 7,
+                      padding: '6px 9px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong style={{ fontSize: 11.5, color: '#f8fafc' }}>{u.ue}</strong>
+                      <span style={{ fontSize: 9.5, color: u.color, fontWeight: 700 }}>{u.phase}</span>
+                    </div>
+                    <div style={{ fontSize: 11, color: '#e2e8f0', marginTop: 1 }}>{u.label}</div>
+                    <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>
+                      {u.dating} · {u.material}
+                    </div>
+                  </div>
+                  {idx < harrisUnits.length - 1 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: '#94a3b8' }}>
+                      <ArrowDown size={12} color="#64748b" />
+                      <span>{u.relationToNext ?? 'posterior a'}</span>
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        )}
+
         {tab === 'directory' && (
           <div className="section-card">
             <div className="section-title">Seleccionar estructura (9 torres y elementos)</div>
@@ -302,7 +504,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   </span>
                   <span
                     className="evidence-badge"
-                    style={{ background: EVIDENCE_META[el.evidence_level].color, fontSize: 9 }}
+                    style={{ background: getLevelColor(el.evidence_level), fontSize: 9 }}
                   >
                     {el.evidence_level}
                   </span>

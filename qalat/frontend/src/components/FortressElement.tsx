@@ -12,11 +12,13 @@ import {
 } from '../types/qalat';
 import { getTerrainHeight } from '../utils/terrain';
 import { getSharedPBRTextures } from '../utils/materials';
+import { OKABE_ITO_EVIDENCE_COLORS } from '../utils/i18n';
 
 interface FortressElementProps {
   element: ArchitecturalElement;
   phase: PhaseId;
   vizMode: VisualizationMode;
+  colorblindPalette: boolean;
   selected: boolean;
   showRuinsOverlay: boolean;
   cisternCutaway: boolean;
@@ -93,6 +95,7 @@ export const FortressElement: React.FC<FortressElementProps> = ({
   element,
   phase,
   vizMode,
+  colorblindPalette,
   selected,
   showRuinsOverlay,
   cisternCutaway,
@@ -125,7 +128,9 @@ export const FortressElement: React.FC<FortressElementProps> = ({
     return h;
   }, [element, isPresent, params.wallHeightDelta, params.towerHeightDelta, phase]);
 
-  const evidenceColor = EVIDENCE_META[element.evidence_level].color;
+  const evidenceColor = colorblindPalette
+    ? OKABE_ITO_EVIDENCE_COLORS[element.evidence_level]
+    : EVIDENCE_META[element.evidence_level].color;
   const tint = isEvidenceMode ? evidenceColor : getBaseTint(element, phase);
   const emissive = selected ? '#f59e0b' : '#000000';
   const emissiveIntensity = selected ? 0.32 : 0;

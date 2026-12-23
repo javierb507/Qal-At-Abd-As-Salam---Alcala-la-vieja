@@ -14,6 +14,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { ViewshedOrigin } from './Siege1118Overlay';
+import { OKABE_ITO_EVIDENCE_COLORS } from '../utils/i18n';
 import {
   CameraMode,
   EVIDENCE_META,
@@ -31,6 +32,8 @@ interface ControlPanelProps {
   onFocusPreset: (preset: 'overview' | 'gate' | 'cistern' | 'albarrana' | 'malvecino') => void;
   vizMode: VisualizationMode;
   onVizMode: (v: VisualizationMode) => void;
+  colorblindPalette: boolean;
+  onColorblindPalette: (v: boolean) => void;
   hideSpeculative: boolean;
   onHideSpeculative: (v: boolean) => void;
   showRuinsOverlay: boolean;
@@ -179,13 +182,25 @@ export const ControlPanel: React.FC<ControlPanelProps> = (p) => {
               <div
                 key={lv}
                 className="legend-chip"
-                style={{ background: EVIDENCE_META[lv].color }}
+                style={{
+                  background: p.colorblindPalette
+                    ? OKABE_ITO_EVIDENCE_COLORS[lv]
+                    : EVIDENCE_META[lv].color,
+                }}
                 title={`${lv}: ${EVIDENCE_META[lv].label}`}
               >
                 {lv}
               </div>
             ))}
           </div>
+          <label className="toggle-row">
+            <span>Paleta daltónicos (Okabe-Ito)</span>
+            <input
+              type="checkbox"
+              checked={p.colorblindPalette}
+              onChange={(e) => p.onColorblindPalette(e.target.checked)}
+            />
+          </label>
           <label className="toggle-row">
             <span>Ocultar especulativos (E4–E5)</span>
             <input

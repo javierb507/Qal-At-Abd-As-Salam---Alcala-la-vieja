@@ -1,0 +1,36 @@
+name: QALAT CI — Data Integrity, Unit Tests & Build
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate SQLite, JSON evidence & EPSG:25830 GeoJSON
+        run: python3 qalat/scripts/validate_data.py
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: qalat/frontend/package-lock.json
+
+      - name: Run geospatial unit tests
+        run: node --test qalat/frontend/tests/geo.test.mjs
+
+      - name: Install & Typecheck / Build Frontend
+        working-directory: qalat/frontend
+        run: npm ci && npm run build

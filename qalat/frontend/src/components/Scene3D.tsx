@@ -36,6 +36,7 @@ interface Scene3DProps {
   phase: PhaseId;
   cameraMode: CameraMode;
   vizMode: VisualizationMode;
+  colorblindPalette: boolean;
   mapStyle: MapStyle;
   selectedId: string | null;
   showRuinsOverlay: boolean;
@@ -378,6 +379,7 @@ export const Scene3D = forwardRef<Scene3DHandle, Scene3DProps>((props, ref) => {
             element={el}
             phase={props.phase}
             vizMode={props.vizMode}
+            colorblindPalette={props.colorblindPalette}
             selected={props.selectedId === el.id}
             showRuinsOverlay={props.showRuinsOverlay}
             cisternCutaway={props.cisternCutaway}

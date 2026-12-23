@@ -48,6 +48,7 @@ import {
   localToUtm,
 } from './types/qalat';
 import { MapStyle } from './utils/mapTiles';
+import { Lang, UI_STRINGS } from './utils/i18n';
 import {
   CityLandmark,
   GeoLocationState,
@@ -124,6 +125,8 @@ export function App() {
   const [graphicsQuality, setGraphicsQuality] = useState<'high' | 'lite'>('high');
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [classroomMode, setClassroomMode] = useState(false);
+  const [lang, setLang] = useState<Lang>('es');
+  const [colorblindPalette, setColorblindPalette] = useState(false);
   const [hideSpeculative, setHideSpeculative] = useState(false);
   const [showRuinsOverlay, setShowRuinsOverlay] = useState(false);
   const [showFootprint, setShowFootprint] = useState(true);
@@ -516,6 +519,7 @@ export function App() {
   const utm = localToUtm(telemetry.x, telemetry.y, telemetry.z);
   const camLatLon = localToLatLon(telemetry.x, telemetry.z);
   const scaleMeters = Math.max(10, Math.round((telemetry.distanceM * 0.22) / 10) * 10);
+  const t = UI_STRINGS[lang];
 
   return (
     <div className="qalat-shell">
@@ -529,7 +533,7 @@ export function App() {
             title="Mostrar/ocultar panel de controles arqueológicos"
           >
             {leftOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
-            <span>Controles</span>
+            <span>{t.controls}</span>
           </button>
 
           {/* Buscador flotante: Fortaleza + Ciudad actual de Alcalá de Henares */}
@@ -541,7 +545,7 @@ export function App() {
             />
             <input
               className="gmaps-search-input"
-              placeholder="Buscar (T5, Aljibe, Plaza Cervantes, Catedral...)"
+              placeholder={t.searchPlaceholder}
               value={searchQuery}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
@@ -603,16 +607,29 @@ export function App() {
         </div>
 
         {!classroomMode && (
-          <div className="transparency-banner">
+          <div className="transparency-banner" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
             <AlertTriangle size={14} style={{ flexShrink: 0 }} />
             <span>
-              <strong>Transparencia científica:</strong> Ortofoto aérea real (6,8 km) sobre MDT
-              esquemático IGN y plantas provisionales pendientes de CAD.
+              <strong>{t.transparencyTitle}</strong> {t.transparencyBody}
             </span>
           </div>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, pointerEvents: 'auto' }}>
+          {/* Selector de idioma ES | EN | AR (Issue #18) */}
+          <div style={{ display: 'flex', gap: 2, background: 'rgba(15,21,32,0.9)', border: '1px solid rgba(148,163,184,0.28)', borderRadius: 8, padding: 2 }}>
+            {(['es', 'en', 'ar'] as Lang[]).map((code) => (
+              <button
+                key={code}
+                className={`btn ${lang === code ? 'active' : ''}`}
+                style={{ padding: '3px 6px', fontSize: 10, border: 'none' }}
+                onClick={() => setLang(code)}
+                title={`Cambiar idioma a ${code.toUpperCase()}`}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <div className="utm-telemetry" title="Coordenadas WGS84 y ETRS89 / UTM Huso 30N (EPSG:25830)">
             <Landmark size={11} color="#f59e0b" style={{ verticalAlign: 'middle', marginRight: 5 }} />
             {camLatLon.lat.toFixed(4)}° N, {Math.abs(camLatLon.lon).toFixed(4)}° O · UTM X:{utm.utmX.toFixed(0)} Y:{utm.utmY.toFixed(0)}
@@ -624,7 +641,7 @@ export function App() {
             title="Copiar enlace profundo con la fase, mapa y estructura actual"
           >
             {copiedLink ? <Check size={14} /> : <Share2 size={14} />}
-            <span>{copiedLink ? 'Copiado' : 'Compartir'}</span>
+            <span>{copiedLink ? t.copied : t.share}</span>
           </button>
           <button
             className="btn"
@@ -640,7 +657,7 @@ export function App() {
             onClick={() => setRightOpen((v) => !v)}
             title="Mostrar/ocultar ficha de evidencia"
           >
-            <span>Ficha</span>
+            <span>{t.card}</span>
             {rightOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
           </button>
         </div>
@@ -654,7 +671,7 @@ export function App() {
           onClick={() => setSolarHour(12.5)}
           title="Luz diurna (12:30)"
         >
-          <Sun size={12} /> Día
+          <Sun size={12} /> {t.day}
         </button>
         <button
           className={`btn ${solarHour >= 18 && solarHour <= 20 ? 'active' : ''}`}
@@ -662,7 +679,7 @@ export function App() {
           onClick={() => setSolarHour(19.0)}
           title="Atardecer dorado con antorchas (19:00)"
         >
-          <Sunrise size={12} /> Atardecer
+          <Sunrise size={12} /> {t.sunset}
         </button>
         <button
           className={`btn ${solarHour < 6.2 || solarHour > 20 ? 'active' : ''}`}
@@ -670,7 +687,7 @@ export function App() {
           onClick={() => setSolarHour(22.5)}
           title="Noche estrellada con antorchas medievales (22:30)"
         >
-          <Moon size={12} /> Noche
+          <Moon size={12} /> {t.night}
         </button>
         <button
           className={`btn ${valleyMist ? 'active' : ''}`}
@@ -678,7 +695,7 @@ export function App() {
           onClick={() => setValleyMist((v) => !v)}
           title="Activar/desactivar neblina en el valle del Henares"
         >
-          <CloudFog size={12} /> Niebla
+          <CloudFog size={12} /> {t.mist}
         </button>
         <div style={{ width: 1, height: 16, background: 'rgba(148,163,184,0.3)' }} />
         <button
@@ -687,7 +704,7 @@ export function App() {
           onClick={() => setShowSiege1118((v) => !v)}
           title="Activar/desactivar Cuenca Visual y Asedio de 1118 (Cerro Malvecino)"
         >
-          <Crosshair size={12} /> Asedio 1118
+          <Crosshair size={12} /> {t.siege1118}
         </button>
       </div>
 
@@ -700,6 +717,7 @@ export function App() {
           phase={phase}
           cameraMode={cameraMode}
           vizMode={vizMode}
+          colorblindPalette={colorblindPalette}
           mapStyle={mapStyle}
           selectedId={selectedId}
           showRuinsOverlay={showRuinsOverlay}
@@ -1006,6 +1024,8 @@ export function App() {
           onFocusPreset={handleFocusPreset}
           vizMode={vizMode}
           onVizMode={setVizMode}
+          colorblindPalette={colorblindPalette}
+          onColorblindPalette={setColorblindPalette}
           hideSpeculative={hideSpeculative}
           onHideSpeculative={setHideSpeculative}
           showRuinsOverlay={showRuinsOverlay}
@@ -1070,6 +1090,8 @@ export function App() {
           selected={selectedElement}
           allElements={visibleElements}
           sources={SOURCES}
+          lang={lang}
+          colorblindPalette={colorblindPalette}
           onSelectElement={flyToElement}
         />
       )}
